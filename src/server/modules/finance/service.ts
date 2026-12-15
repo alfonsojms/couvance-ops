@@ -1,6 +1,12 @@
 import { systemClock, type ServiceClock } from '../../shared/clock';
 import { sumMilestones } from '../projects/domain';
-import { compareByDueDate, getDaysUntil, RENEWAL_ALERT_WINDOW_DAYS, summarizeByCurrency, summarizeRecurring } from './domain';
+import {
+  compareByDueDate,
+  getDaysUntil,
+  RENEWAL_ALERT_WINDOW_DAYS,
+  summarizeByCurrency,
+  summarizeRecurring,
+} from './domain';
 import type { FinanceRepository } from './repository';
 
 /** Casos de uso de finanzas (radar, historial, métricas). Solo lectura. */

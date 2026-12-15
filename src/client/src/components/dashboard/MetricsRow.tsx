@@ -22,10 +22,7 @@ function formatCurrencyBreakdown(byCurrency: Record<string, number> | undefined,
 export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRowProps) {
   const pendingDisplay = formatCurrencyBreakdown(metrics?.pendingByCurrency, metrics?.totalInTheStreet || 0);
   const collectedDisplay = formatCurrencyBreakdown(metrics?.collectedByCurrency, metrics?.totalCollected || 0);
-  const monthlyDisplay = formatCurrencyBreakdown(
-    metrics?.monthlyRecurringByCurrency,
-    metrics?.monthlyRecurring || 0,
-  );
+  const monthlyDisplay = formatCurrencyBreakdown(metrics?.monthlyRecurringByCurrency, metrics?.monthlyRecurring || 0);
   const annuallyDisplay = formatCurrencyBreakdown(
     metrics?.annuallyRecurringByCurrency,
     metrics?.annuallyRecurring || 0,

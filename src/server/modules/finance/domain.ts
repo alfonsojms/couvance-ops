@@ -67,7 +67,8 @@ export function summarizeRecurring(items: RecurringSource[]) {
       activeRecurringCount++;
       if (p.recurringPeriod === 'MONTHLY') {
         monthlyRecurring += recAmount;
-        monthlyRecurringByCurrency[curr] = Math.round(((monthlyRecurringByCurrency[curr] || 0) + recAmount) * 100) / 100;
+        monthlyRecurringByCurrency[curr] =
+          Math.round(((monthlyRecurringByCurrency[curr] || 0) + recAmount) * 100) / 100;
       } else {
         annuallyRecurring += recAmount;
         annuallyRecurringByCurrency[curr] =

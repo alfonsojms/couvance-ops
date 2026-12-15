@@ -1,5 +1,16 @@
 import React, { memo } from 'react';
-import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  ExternalLink,
+  Github,
+  FolderArchive,
+  CheckCircle,
+  XCircle,
+  FileText,
+  Pencil,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import type { ProjectListItem } from '../../lib/types';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Button, Badge, BadgeStatus, Card, CardPanel } from '../ui';
@@ -72,9 +83,7 @@ export const ProjectCardItem = memo<ProjectCardProps>(
               {p.title}
             </h3>
             <span className="text-xs text-neutral-400 truncate block">{p.client?.name || 'Cliente sin nombre'}</span>
-            {p.notes ? (
-              <p className="text-[11px] text-neutral-500 italic line-clamp-2 mt-1">{p.notes}</p>
-            ) : null}
+            {p.notes ? <p className="text-[11px] text-neutral-500 italic line-clamp-2 mt-1">{p.notes}</p> : null}
           </div>
 
           {/* Resumen Financiero del Proyecto */}

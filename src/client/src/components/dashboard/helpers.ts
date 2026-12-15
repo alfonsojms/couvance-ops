@@ -152,9 +152,7 @@ export function filterPendingMilestones(pending: PendingMilestone[], search: str
 export function filterRecurringAlerts(alerts: RecurringAlert[], search: string): RecurringAlert[] {
   if (!search.trim()) return alerts;
   const q = search.toLowerCase().trim();
-  return alerts.filter(
-    (a) => a.clientName.toLowerCase().includes(q) || a.projectTitle.toLowerCase().includes(q),
-  );
+  return alerts.filter((a) => a.clientName.toLowerCase().includes(q) || a.projectTitle.toLowerCase().includes(q));
 }
 
 export function sumAmounts(items: { amount: number }[]): number {

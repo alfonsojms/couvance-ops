@@ -154,9 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onTabChange, onLock 
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
-              item.id === 'dashboard'
-                ? currentTab === 'dashboard' || currentTab === 'history'
-                : currentTab === item.id;
+              item.id === 'dashboard' ? currentTab === 'dashboard' || currentTab === 'history' : currentTab === item.id;
             return (
               <button
                 key={item.id}

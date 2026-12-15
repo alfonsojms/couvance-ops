@@ -103,9 +103,7 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
     async sendBudget(id: string): Promise<BudgetRow> {
       const budget = await requireBudget(id);
       if (!canSendBudget(budget.status)) {
-        throw conflict(
-          `No se puede marcar como enviado un presupuesto en estado ${budget.status}. Solo desde DRAFT.`,
-        );
+        throw conflict(`No se puede marcar como enviado un presupuesto en estado ${budget.status}. Solo desde DRAFT.`);
       }
 
       await repo.markSent(id, clock.now());

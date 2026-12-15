@@ -134,7 +134,9 @@ export function useProjectBudgets(onBudgetsChanged: () => void) {
       }
       await reloadBudgets();
     } catch (err) {
-      toast.error(errorMessage(err, editingBudgetId ? 'Error al actualizar presupuesto' : 'Error al crear presupuesto'));
+      toast.error(
+        errorMessage(err, editingBudgetId ? 'Error al actualizar presupuesto' : 'Error al crear presupuesto'),
+      );
     } finally {
       setSubmittingBudget(false);
     }

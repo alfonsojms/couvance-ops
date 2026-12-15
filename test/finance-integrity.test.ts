@@ -15,7 +15,14 @@ describe('Fase 3 — Integridad Financiera y Renovaciones', () => {
     const totals = computeProjectTotals([
       { status: 'DRAFT', totalAmount: 5000, milestones: [{ status: 'DRAFT', amount: 5000 }] },
       { status: 'SENT', totalAmount: 3000, milestones: [{ status: 'DRAFT', amount: 3000 }] },
-      { status: 'APPROVED', totalAmount: 1200, milestones: [{ status: 'PAID', amount: 600 }, { status: 'PENDING', amount: 600 }] },
+      {
+        status: 'APPROVED',
+        totalAmount: 1200,
+        milestones: [
+          { status: 'PAID', amount: 600 },
+          { status: 'PENDING', amount: 600 },
+        ],
+      },
     ]);
     expect(totals.totalBudgeted).toBe(1200);
     expect(totals.totalPaid).toBe(600);
@@ -32,9 +39,27 @@ describe('Fase 3 — Integridad Financiera y Renovaciones', () => {
     ).toEqual({ USD: 1500, ARS: 250000 });
 
     const rec = summarizeRecurring([
-      { hasRecurring: 1, status: 'COMPLETED', recurringAmount: 50, recurringCurrency: 'USD', recurringPeriod: 'MONTHLY' },
-      { hasRecurring: 1, status: 'IN_PROGRESS', recurringAmount: 15000, recurringCurrency: 'ARS', recurringPeriod: 'MONTHLY' },
-      { hasRecurring: 1, status: 'COMPLETED', recurringAmount: 300, recurringCurrency: 'USD', recurringPeriod: 'ANNUALLY' },
+      {
+        hasRecurring: 1,
+        status: 'COMPLETED',
+        recurringAmount: 50,
+        recurringCurrency: 'USD',
+        recurringPeriod: 'MONTHLY',
+      },
+      {
+        hasRecurring: 1,
+        status: 'IN_PROGRESS',
+        recurringAmount: 15000,
+        recurringCurrency: 'ARS',
+        recurringPeriod: 'MONTHLY',
+      },
+      {
+        hasRecurring: 1,
+        status: 'COMPLETED',
+        recurringAmount: 300,
+        recurringCurrency: 'USD',
+        recurringPeriod: 'ANNUALLY',
+      },
     ]);
     expect(rec.monthlyRecurringByCurrency).toEqual({ USD: 50, ARS: 15000 });
     expect(rec.annuallyRecurringByCurrency).toEqual({ USD: 300 });

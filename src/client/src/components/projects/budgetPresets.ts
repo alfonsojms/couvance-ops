@@ -59,10 +59,7 @@ export function getPresetDraftItems(preset: BudgetPreset): MilestoneDraftItem[] 
 /**
  * Hitos editables con montos enteros (RN-01): el último hito absorbe el residuo.
  */
-export function calculateCustomMilestones(
-  items: MilestoneDraftItem[],
-  budgetTotal: number,
-): ComputedDraftMilestone[] {
+export function calculateCustomMilestones(items: MilestoneDraftItem[], budgetTotal: number): ComputedDraftMilestone[] {
   const total = Math.max(0, Math.round(budgetTotal || 0));
   let sum = 0;
 

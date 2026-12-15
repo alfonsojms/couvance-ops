@@ -27,7 +27,8 @@ export function SubTabBar({
   historySearch,
   onHistorySearchChange,
 }: SubTabBarProps) {
-  const showPendingSearch = activeSubTab === 'pending' && Boolean(onPendingSearchChange) && (pendingCount > 0 || recurringCount > 0);
+  const showPendingSearch =
+    activeSubTab === 'pending' && Boolean(onPendingSearchChange) && (pendingCount > 0 || recurringCount > 0);
   const showHistorySearch = activeSubTab === 'history' && paidCount > 0;
   const activeSearchValue = activeSubTab === 'pending' ? pendingSearch : historySearch;
   const handleSearchChange = activeSubTab === 'pending' ? onPendingSearchChange : onHistorySearchChange;
