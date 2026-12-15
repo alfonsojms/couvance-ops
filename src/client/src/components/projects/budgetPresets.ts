@@ -9,6 +9,16 @@ export interface PresetMilestone {
   amount: number;
 }
 
+export interface MilestoneDraftItem {
+  title: string;
+  percentage: number;
+  dueDate: string;
+}
+
+export interface ComputedDraftMilestone extends MilestoneDraftItem {
+  amount: number;
+}
+
 const PRESET_MILESTONES: Record<BudgetPreset, { title: string; percentage: number }[]> = {
   '50-50': [
     { title: '50% Anticipo de inicio', percentage: 50 },
@@ -39,6 +49,32 @@ export function calculatePresetMilestones(preset: BudgetPreset, budgetTotal: num
       sum += amount;
     }
     return { ...item, amount };
+  });
+}
+
+export function getPresetDraftItems(preset: BudgetPreset): MilestoneDraftItem[] {
+  return PRESET_MILESTONES[preset].map((item) => ({ ...item, dueDate: '' }));
+}
+
+/**
+ * Hitos editables con montos enteros (RN-01): el último hito absorbe el residuo.
+ */
+export function calculateCustomMilestones(
+  items: MilestoneDraftItem[],
+  budgetTotal: number,
+): ComputedDraftMilestone[] {
+  const total = Math.max(0, Math.round(budgetTotal || 0));
+  let sum = 0;
+
+  return items.map((item, index) => {
+    const pct = Math.max(0, Math.round(item.percentage || 0));
+    let amount = Math.round((total * pct) / 100);
+    if (index === items.length - 1) {
+      amount = total - sum;
+    } else {
+      sum += amount;
+    }
+    return { ...item, percentage: pct, amount };
   });
 }
 

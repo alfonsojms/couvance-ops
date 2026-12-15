@@ -48,9 +48,19 @@ export function canEditBudget(status: string): boolean {
   return status === 'DRAFT';
 }
 
+/** Solo un presupuesto en borrador se puede marcar como enviado. */
+export function canSendBudget(status: string): boolean {
+  return status === 'DRAFT';
+}
+
 /** S8: aprobar o rechazar solo es válido desde DRAFT o SENT. */
 export function canDecideBudget(status: string): boolean {
   return status === 'DRAFT' || status === 'SENT';
+}
+
+/** Solo se puede deshacer el cobro de un hito que está en PAID. */
+export function canUnpayMilestone(status: string): boolean {
+  return status === 'PAID';
 }
 
 /**

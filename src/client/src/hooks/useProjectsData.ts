@@ -44,6 +44,20 @@ export function useProjectsData() {
     [loadProjects],
   );
 
+  // Reabrir proyecto completado a En Progreso
+  const reopenProject = useCallback(
+    async (projectId: string) => {
+      try {
+        await projectsApi.setStatus(projectId, 'IN_PROGRESS');
+        toast.success('Proyecto reabierto en progreso');
+        loadProjects();
+      } catch (err) {
+        toast.error(errorMessage(err, 'Error al reabrir proyecto'));
+      }
+    },
+    [loadProjects],
+  );
+
   // Confirmar Cancelación del Proyecto (No destructiva, preserva pagos cobrados)
   const confirmCancelProject = async () => {
     if (!projectToCancel) return;
@@ -67,6 +81,7 @@ export function useProjectsData() {
     loading,
     loadProjects,
     completeProject,
+    reopenProject,
     projectToCancel,
     setProjectToCancel,
     cancelling,

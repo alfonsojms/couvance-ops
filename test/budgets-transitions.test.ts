@@ -163,4 +163,49 @@ describe.each(CONTRACT_DRIVERS)('reglas de transición de presupuestos (S8) [%s]
     expect(second.body.updatedAt).toBe(first.body.updatedAt);
     expect((await milestoneOf(budget.id)).paidAt).toBe(first.body.paidAt);
   });
+
+  it('send pasa DRAFT a SENT y rechaza 409 si no está en DRAFT', async () => {
+    const budget = await createBudget('Enviable');
+    const sent = await h.raw('POST', `/api/budgets/${budget.id}/send`);
+    expect(sent.status).toBe(200);
+    expect(sent.body.budget.status).toBe('SENT');
+
+    const second = await h.raw('POST', `/api/budgets/${budget.id}/send`);
+    expect(second.status).toBe(409);
+  });
+
+  it('approve devuelve 409 si el proyecto está COMPLETED o CANCELLED', async () => {
+    const budget = await createBudget('Bloqueado por estado');
+    await h.raw('PUT', `/api/projects/${projectId}`, { status: 'COMPLETED' });
+    const resCompleted = await h.raw('POST', `/api/budgets/${budget.id}/approve`);
+    expect(resCompleted.status).toBe(409);
+
+    await h.raw('PUT', `/api/projects/${projectId}`, { status: 'CANCELLED' });
+    const resCancelled = await h.raw('POST', `/api/budgets/${budget.id}/approve`);
+    expect(resCancelled.status).toBe(409);
+
+    await h.raw('PUT', `/api/projects/${projectId}`, { status: 'IN_PROGRESS' });
+  });
+
+  it('PATCH /milestones/:id actualiza dueDate en PENDING y rechaza 409 en PAID; unpay revierte PAID a PENDING', async () => {
+    const budget = await createBudget('Hitos editables');
+    await h.raw('POST', `/api/budgets/${budget.id}/approve`);
+    const m = await milestoneOf(budget.id);
+
+    const updated = await h.raw('PATCH', `/api/milestones/${m.id}`, { dueDate: '2026-12-31' });
+    expect(updated.status).toBe(200);
+    expect(updated.body.dueDate).toBe('2026-12-31');
+
+    await h.raw('PATCH', `/api/milestones/${m.id}/pay`);
+    const editPaid = await h.raw('PATCH', `/api/milestones/${m.id}`, { dueDate: '2027-01-01' });
+    expect(editPaid.status).toBe(409);
+
+    const unpaid = await h.raw('PATCH', `/api/milestones/${m.id}/unpay`);
+    expect(unpaid.status).toBe(200);
+    expect(unpaid.body.status).toBe('PENDING');
+    expect(unpaid.body.paidAt).toBeNull();
+
+    const unpayPending = await h.raw('PATCH', `/api/milestones/${m.id}/unpay`);
+    expect(unpayPending.status).toBe(409);
+  });
 });

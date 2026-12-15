@@ -35,6 +35,7 @@ export const Projects: React.FC<ProjectsProps> = ({
     loading,
     loadProjects,
     completeProject,
+    reopenProject,
     projectToCancel,
     setProjectToCancel,
     cancelling,
@@ -162,6 +163,7 @@ export const Projects: React.FC<ProjectsProps> = ({
         onOpenBudgets={budgets.openBudgets}
         onEditProject={setEditingProject}
         onCompleteProject={handleRequestCompleteProject}
+        onReopenProject={reopenProject}
         onSelectCancel={setProjectToCancel}
       />
 
@@ -208,19 +210,34 @@ export const Projects: React.FC<ProjectsProps> = ({
         <BudgetHistory
           budgets={budgets.projectBudgets}
           approvingBudgetId={budgets.approvingBudgetId}
+          actionBudgetId={budgets.actionBudgetId}
+          busyMilestoneId={budgets.busyMilestoneId}
           onCopySummary={budgets.copyBudgetSummary}
+          onEdit={budgets.startEditBudget}
+          onSend={budgets.sendBudget}
+          onReject={budgets.rejectBudget}
           onApprove={budgets.approveBudget}
+          onUpdateMilestoneDueDate={budgets.updateMilestoneDueDate}
+          onUnpayMilestone={budgets.unpayMilestone}
         />
         <BudgetPresetForm
+          isEditing={Boolean(budgets.editingBudgetId)}
           title={budgets.budgetTitle}
           total={budgets.budgetTotal}
+          currency={budgets.budgetCurrency}
           preset={budgets.preset}
           milestones={budgets.calculatedMilestones}
+          percentageSum={budgets.percentageSum}
           submitting={budgets.submittingBudget}
           onTitleChange={budgets.setBudgetTitle}
           onTotalChange={budgets.setBudgetTotal}
+          onCurrencyChange={budgets.setBudgetCurrency}
           onPresetChange={budgets.setPreset}
-          onSubmit={budgets.createBudget}
+          onUpdateMilestone={budgets.updateMilestoneDraft}
+          onAddMilestone={budgets.addMilestoneDraft}
+          onRemoveMilestone={budgets.removeMilestoneDraft}
+          onCancelEdit={budgets.cancelEditBudget}
+          onSubmit={budgets.saveBudget}
           onClose={() => budgets.setBudgetModalOpen(false)}
         />
       </BudgetsDialog>

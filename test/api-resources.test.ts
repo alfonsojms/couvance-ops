@@ -87,7 +87,17 @@ const cases: [string, () => Promise<unknown>, Method, unknown[]][] = [
   ],
   ['budgetsApi.approve', () => budgetsApi.approve('b-1'), 'post', ['/api/budgets/b-1/approve']],
   ['budgetsApi.payAll', () => budgetsApi.payAll('b-1'), 'post', ['/api/budgets/b-1/pay-all']],
+  ['budgetsApi.update', () => budgetsApi.update('b-1', budgetInput), 'put', ['/api/budgets/b-1', budgetInput]],
+  ['budgetsApi.send', () => budgetsApi.send('b-1'), 'post', ['/api/budgets/b-1/send']],
+  ['budgetsApi.reject', () => budgetsApi.reject('b-1'), 'post', ['/api/budgets/b-1/reject']],
   ['milestonesApi.pay', () => milestonesApi.pay('m-1'), 'patch', ['/api/milestones/m-1/pay']],
+  ['milestonesApi.unpay', () => milestonesApi.unpay('m-1'), 'patch', ['/api/milestones/m-1/unpay']],
+  [
+    'milestonesApi.updateDueDate',
+    () => milestonesApi.updateDueDate('m-1', '2026-12-31'),
+    'patch',
+    ['/api/milestones/m-1', { dueDate: '2026-12-31' }],
+  ],
 
   ['financeApi.metrics', () => financeApi.metrics(), 'get', ['/api/finance/metrics']],
   ['financeApi.radar', () => financeApi.radar(), 'get', ['/api/finance/radar']],

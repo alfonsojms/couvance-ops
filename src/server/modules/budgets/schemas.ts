@@ -56,5 +56,10 @@ export const budgetCreateSchema = z
     },
   );
 
+export const milestoneUpdateSchema = z.object({
+  dueDate: milestoneInputSchema.shape.dueDate,
+});
+
 export type MilestoneInput = z.infer<typeof milestoneInputSchema>;
+export type MilestoneUpdateInput = z.infer<typeof milestoneUpdateSchema>;
 export type BudgetCreateInput = z.infer<typeof budgetCreateSchema>;

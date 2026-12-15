@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw } from 'lucide-react';
+import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw, RotateCcw } from 'lucide-react';
 import type { ProjectListItem } from '../../lib/types';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Button, Badge, BadgeStatus, Card, CardPanel } from '../ui';
@@ -39,12 +39,13 @@ export interface ProjectCardProps {
   onOpenBudgets: (p: ProjectListItem) => void;
   onEditProject: (p: ProjectListItem) => void;
   onCompleteProject: (projectId: string) => void;
+  onReopenProject?: (projectId: string) => void;
   onSelectCancel: (p: ProjectListItem) => void;
 }
 
 // Vercel React Best Practice: Memoized project card to avoid full-list re-renders
 export const ProjectCardItem = memo<ProjectCardProps>(
-  ({ p, onOpenBudgets, onEditProject, onCompleteProject, onSelectCancel }) => {
+  ({ p, onOpenBudgets, onEditProject, onCompleteProject, onReopenProject, onSelectCancel }) => {
     const isCancelled = p.status === 'CANCELLED';
 
     return (
@@ -139,6 +140,21 @@ export const ProjectCardItem = memo<ProjectCardProps>(
           </Button>
 
           <div className="flex items-center gap-1 shrink-0">
+            {p.status === 'COMPLETED' && onReopenProject ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                touchFriendly
+                onClick={() => onReopenProject(p.id)}
+                aria-label={`Reabrir proyecto ${p.title}`}
+                title="Reabrir proyecto en progreso"
+                className="text-neutral-400 hover:text-sky-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            ) : null}
+
             {!isCancelled ? (
               <Button
                 type="button"
@@ -166,6 +182,21 @@ export const ProjectCardItem = memo<ProjectCardProps>(
                 className="text-neutral-400 hover:text-emerald-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
               >
                 <CheckCircle className="w-4 h-4" />
+              </Button>
+            ) : null}
+
+            {p.status === 'COMPLETED' && onReopenProject ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                touchFriendly
+                onClick={() => onReopenProject(p.id)}
+                aria-label={`Reabrir proyecto ${p.title}`}
+                title="Reabrir proyecto en progreso"
+                className="text-neutral-400 hover:text-sky-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
+              >
+                <RotateCcw className="w-4 h-4" />
               </Button>
             ) : null}
 

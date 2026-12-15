@@ -26,6 +26,11 @@ export function createBudgetsRepository(db: AppDatabase) {
       return rows.length > 0;
     },
 
+    async findProject(projectId: string): Promise<{ id: string; status: string } | undefined> {
+      const row = (await db.select().from(projects).where(eq(projects.id, projectId)).all())[0];
+      return row ? { id: row.id, status: row.status } : undefined;
+    },
+
     async findMilestone(id: string): Promise<MilestoneRow | undefined> {
       return (await db.select().from(milestones).where(eq(milestones.id, id)).all())[0];
     },
@@ -78,8 +83,23 @@ export function createBudgetsRepository(db: AppDatabase) {
       ]);
     },
 
+    async markSent(id: string, nowIso: string): Promise<void> {
+      await db.update(budgets).set({ status: 'SENT', updatedAt: nowIso }).where(eq(budgets.id, id));
+    },
+
     async reject(id: string, nowIso: string): Promise<void> {
       await db.update(budgets).set({ status: 'REJECTED', updatedAt: nowIso }).where(eq(budgets.id, id));
+    },
+
+    async updateMilestoneDueDate(id: string, dueDate: string | null, nowIso: string): Promise<void> {
+      await db.update(milestones).set({ dueDate, updatedAt: nowIso }).where(eq(milestones.id, id));
+    },
+
+    async markMilestonePending(id: string, nowIso: string): Promise<void> {
+      await db
+        .update(milestones)
+        .set({ status: 'PENDING', paidAt: null, updatedAt: nowIso })
+        .where(eq(milestones.id, id));
     },
 
     async markMilestonePaid(id: string, nowIso: string): Promise<void> {

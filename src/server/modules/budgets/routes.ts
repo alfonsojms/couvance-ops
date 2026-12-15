@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { getDb } from '../../db';
 import { parseBody, requireId } from '../../shared/http';
 import { createBudgetsRepository } from './repository';
-import { budgetCreateSchema } from './schemas';
+import { budgetCreateSchema, milestoneUpdateSchema } from './schemas';
 import { createBudgetsService } from './service';
 
 const INVALID_PROJECT_ID = 'Identificador de proyecto inválido o malformado.';
@@ -52,16 +52,35 @@ budgetsRoutes.post('/budgets/:id/approve', async (c) => {
   });
 });
 
+// POST /api/budgets/:id/send — Marca el presupuesto DRAFT como SENT
+budgetsRoutes.post('/budgets/:id/send', async (c) => {
+  const id = requireId(c.req.param('id'), INVALID_BUDGET_ID);
+  return c.json({ ok: true, message: 'Presupuesto marcado como enviado.', budget: await serviceFor(c).sendBudget(id) });
+});
+
 // POST /api/budgets/:id/reject — Marca el presupuesto como REJECTED
 budgetsRoutes.post('/budgets/:id/reject', async (c) => {
   const id = requireId(c.req.param('id'), INVALID_BUDGET_ID);
   return c.json({ ok: true, message: 'Presupuesto rechazado.', budget: await serviceFor(c).rejectBudget(id) });
 });
 
+// PATCH /api/milestones/:id — Actualiza fecha de vencimiento del hito
+budgetsRoutes.patch('/milestones/:id', async (c) => {
+  const id = requireId(c.req.param('id'), INVALID_MILESTONE_ID);
+  const input = await parseBody(c, milestoneUpdateSchema);
+  return c.json(await serviceFor(c).updateMilestone(id, input));
+});
+
 // PATCH /api/milestones/:id/pay — Cobra un hito individual
 budgetsRoutes.patch('/milestones/:id/pay', async (c) => {
   const id = requireId(c.req.param('id'), INVALID_MILESTONE_ID);
   return c.json(await serviceFor(c).payMilestone(id));
+});
+
+// PATCH /api/milestones/:id/unpay — Revierte el cobro de un hito a PENDING
+budgetsRoutes.patch('/milestones/:id/unpay', async (c) => {
+  const id = requireId(c.req.param('id'), INVALID_MILESTONE_ID);
+  return c.json(await serviceFor(c).unpayMilestone(id));
 });
 
 // POST /api/budgets/:id/pay-all — Cobro express "Cobrar Todo" (RN-04)

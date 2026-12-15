@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { calculatePresetMilestones, buildBudgetSummary } from '../src/client/src/components/projects/budgetPresets';
+import {
+  calculatePresetMilestones,
+  calculateCustomMilestones,
+  buildBudgetSummary,
+} from '../src/client/src/components/projects/budgetPresets';
 import {
   buildProjectPatch,
   projectFormValuesFrom,
@@ -18,6 +22,18 @@ describe('budgetPresets', () => {
   it('redondea el total y nunca produce montos negativos', () => {
     expect(calculatePresetMilestones('50-50', 99.6).map((m) => m.amount)).toEqual([50, 50]);
     expect(calculatePresetMilestones('100', -5).map((m) => m.amount)).toEqual([0]);
+  });
+
+  it('calculateCustomMilestones aplica RN-01 con porcentajes personalizados y dueDate', () => {
+    const result = calculateCustomMilestones(
+      [
+        { title: 'Inicio', percentage: 33, dueDate: '2026-12-20' },
+        { title: 'Final', percentage: 67, dueDate: '' },
+      ],
+      100,
+    );
+    expect(result.map((m) => m.amount)).toEqual([33, 67]);
+    expect(result[0].dueDate).toBe('2026-12-20');
   });
 
   it('arma el resumen de la cotización para el cliente', () => {

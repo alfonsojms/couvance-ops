@@ -159,6 +159,10 @@ export interface BudgetCreateInput {
   milestones: { title: string; percentage: number; dueDate?: string | null }[];
 }
 
+export interface BudgetDecisionResult extends OkMessage {
+  budget: Budget;
+}
+
 export interface BudgetApproveResult extends OkMessage {
   budget: Budget;
   milestones: Milestone[];

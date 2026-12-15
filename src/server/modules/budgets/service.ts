@@ -4,11 +4,13 @@ import {
   calculateMilestonesAmounts,
   canDecideBudget,
   canEditBudget,
+  canSendBudget,
+  canUnpayMilestone,
   decideMilestonePayment,
   type ComputedMilestone,
 } from './domain';
 import type { BudgetRow, BudgetsRepository, BudgetWithMilestones, MilestoneRow } from './repository';
-import type { BudgetCreateInput } from './schemas';
+import type { BudgetCreateInput, MilestoneUpdateInput } from './schemas';
 
 const BUDGET_NOT_FOUND = 'Presupuesto no encontrado';
 
@@ -94,12 +96,32 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
       return { ...existing, ...fields, milestones: milestoneRows };
     },
 
+    /** Marca un presupuesto DRAFT como SENT. */
+    async sendBudget(id: string): Promise<BudgetRow> {
+      const budget = await requireBudget(id);
+      if (!canSendBudget(budget.status)) {
+        throw conflict(
+          `No se puede marcar como enviado un presupuesto en estado ${budget.status}. Solo desde DRAFT.`,
+        );
+      }
+
+      await repo.markSent(id, clock.now());
+      return requireBudget(id);
+    },
+
     /** RN-03 + S8: aprueba en un solo paso atómico, solo desde DRAFT o SENT. */
     async approveBudget(id: string): Promise<BudgetWithMilestones> {
       const budget = await requireBudget(id);
       if (!canDecideBudget(budget.status)) {
         throw conflict(
           `No se puede aprobar un presupuesto en estado ${budget.status}. Solo se aprueban presupuestos en DRAFT o SENT.`,
+        );
+      }
+
+      const project = await repo.findProject(budget.projectId);
+      if (project && (project.status === 'CANCELLED' || project.status === 'COMPLETED')) {
+        throw conflict(
+          'No se puede aprobar un presupuesto de un proyecto cancelado o completado. Reabre el proyecto primero.',
         );
       }
 
@@ -145,6 +167,30 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
       await requireBudget(budgetId);
       await repo.markPendingMilestonesPaid(budgetId, clock.now());
       return repo.listMilestones(budgetId);
+    },
+
+    /** Actualiza la fecha de vencimiento de un hito en estado DRAFT o PENDING. */
+    async updateMilestone(id: string, input: MilestoneUpdateInput): Promise<MilestoneRow> {
+      const milestone = await repo.findMilestone(id);
+      if (!milestone) throw notFound('Hito no encontrado');
+      if (milestone.status === 'PAID' || milestone.status === 'CANCELLED') {
+        throw conflict('Solo se puede editar la fecha de vencimiento de hitos en borrador o pendientes.');
+      }
+
+      await repo.updateMilestoneDueDate(id, input.dueDate || null, clock.now());
+      return (await repo.findMilestone(id)) ?? milestone;
+    },
+
+    /** Revierte un hito PAID a PENDING (para corregir cobros cargados por error). */
+    async unpayMilestone(id: string): Promise<MilestoneRow> {
+      const milestone = await repo.findMilestone(id);
+      if (!milestone) throw notFound('Hito no encontrado');
+      if (!canUnpayMilestone(milestone.status)) {
+        throw conflict('Solo se puede deshacer el cobro de un hito ya cobrado.');
+      }
+
+      await repo.markMilestonePending(id, clock.now());
+      return (await repo.findMilestone(id)) ?? milestone;
     },
   };
 }
