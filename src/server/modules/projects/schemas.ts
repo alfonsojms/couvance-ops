@@ -38,6 +38,12 @@ export const projectCreateSchema = z.object({
     .pipe(z.string().url('URL de recursos inválida').or(z.literal('')))
     .optional()
     .nullable(),
+  notes: z
+    .string()
+    .transform(sanitizeString)
+    .refine((v) => v.length <= 2000, 'Las notas no pueden superar los 2000 caracteres')
+    .optional()
+    .nullable(),
   hasRecurring: z.number().int().min(0).max(1).default(0),
   recurringAmount: z.number().nonnegative('El monto recurrente debe ser mayor o igual a 0').optional().nullable(),
   recurringCurrency: z

@@ -72,6 +72,9 @@ export const ProjectCardItem = memo<ProjectCardProps>(
               {p.title}
             </h3>
             <span className="text-xs text-neutral-400 truncate block">{p.client?.name || 'Cliente sin nombre'}</span>
+            {p.notes ? (
+              <p className="text-[11px] text-neutral-500 italic line-clamp-2 mt-1">{p.notes}</p>
+            ) : null}
           </div>
 
           {/* Resumen Financiero del Proyecto */}

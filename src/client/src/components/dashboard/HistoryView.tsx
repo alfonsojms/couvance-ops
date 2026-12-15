@@ -1,13 +1,23 @@
 import { Receipt } from 'lucide-react';
 import type { PaidMilestone } from '../../lib/types';
-import { formatCurrency } from '../../lib/utils';
+import { cn, formatCurrency } from '../../lib/utils';
 import { Card } from '../ui';
 import { PaidMilestoneCard } from './PaidMilestoneCard';
+import type { HistoryPeriodFilter } from './helpers';
+
+const PERIOD_OPTIONS: { id: HistoryPeriodFilter; label: string }[] = [
+  { id: 'ALL', label: 'Todo' },
+  { id: 'THIS_MONTH', label: 'Este mes' },
+  { id: 'LAST_MONTH', label: 'Mes anterior' },
+  { id: 'THIS_YEAR', label: 'Este año' },
+];
 
 interface HistoryViewProps {
   milestones: PaidMilestone[];
   totalAmount: number;
   historySearch: string;
+  historyPeriod?: HistoryPeriodFilter;
+  onPeriodChange?: (period: HistoryPeriodFilter) => void;
 }
 
 // Formatea el total filtrado respetando múltiples monedas cuando existen.
@@ -23,17 +33,44 @@ function formatFilteredTotals(milestones: PaidMilestone[], fallbackAmount: numbe
 }
 
 // Vista 2: Historial de Cobros (Desglose de Ganancias)
-export function HistoryView({ milestones, totalAmount, historySearch }: HistoryViewProps) {
+export function HistoryView({
+  milestones,
+  totalAmount,
+  historySearch,
+  historyPeriod = 'ALL',
+  onPeriodChange,
+}: HistoryViewProps) {
+  const isFiltered = Boolean(historySearch) || historyPeriod !== 'ALL';
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Receipt className="w-4 h-4 text-[#BDEF00]" />
           <h2 className="text-sm font-semibold text-neutral-200">
             Historial de Cobros Registrados ({milestones.length})
           </h2>
+          {onPeriodChange ? (
+            <div className="flex items-center gap-1 ml-1" role="group" aria-label="Filtrar por período">
+              {PERIOD_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onPeriodChange(opt.id)}
+                  className={cn(
+                    'px-2 py-0.5 rounded text-[11px] font-medium transition-colors border',
+                    historyPeriod === opt.id
+                      ? 'bg-neutral-800 text-[#d4ff33] border-[#BDEF00]/40'
+                      : 'bg-neutral-900/60 text-neutral-400 border-neutral-800 hover:text-neutral-200',
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        {historySearch ? (
+        {isFiltered ? (
           <span className="text-[11px] text-neutral-400 font-mono">
             Filtrado: {formatFilteredTotals(milestones, totalAmount)} ({milestones.length} hitos)
           </span>

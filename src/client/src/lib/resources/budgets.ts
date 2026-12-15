@@ -7,6 +7,7 @@ import type {
   Milestone,
   OkMessage,
   PayAllResult,
+  PaymentDetailsInput,
 } from '../types';
 
 export const budgetsApi = {
@@ -18,11 +19,13 @@ export const budgetsApi = {
   approve: (id: string) => api.post<BudgetApproveResult>(`/api/budgets/${id}/approve`),
   reject: (id: string) => api.post<BudgetDecisionResult>(`/api/budgets/${id}/reject`),
   remove: (id: string) => api.del<OkMessage>(`/api/budgets/${id}`),
-  payAll: (id: string) => api.post<PayAllResult>(`/api/budgets/${id}/pay-all`),
+  payAll: (id: string, payment?: PaymentDetailsInput) =>
+    payment ? api.post<PayAllResult>(`/api/budgets/${id}/pay-all`, payment) : api.post<PayAllResult>(`/api/budgets/${id}/pay-all`),
 };
 
 export const milestonesApi = {
-  pay: (id: string) => api.patch<Milestone>(`/api/milestones/${id}/pay`),
+  pay: (id: string, payment?: PaymentDetailsInput) =>
+    payment ? api.patch<Milestone>(`/api/milestones/${id}/pay`, payment) : api.patch<Milestone>(`/api/milestones/${id}/pay`),
   unpay: (id: string) => api.patch<Milestone>(`/api/milestones/${id}/unpay`),
   updateDueDate: (id: string, dueDate: string | null) => api.patch<Milestone>(`/api/milestones/${id}`, { dueDate }),
 };

@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { getDb } from '../../db';
 import { parseBody, requireId } from '../../shared/http';
 import { createBudgetsRepository } from './repository';
-import { budgetCreateSchema, milestoneUpdateSchema } from './schemas';
+import { budgetCreateSchema, milestoneUpdateSchema, paymentDetailsSchema, type PaymentDetailsInput } from './schemas';
 import { createBudgetsService } from './service';
 
 const INVALID_PROJECT_ID = 'Identificador de proyecto inválido o malformado.';
@@ -78,10 +78,27 @@ budgetsRoutes.patch('/milestones/:id', async (c) => {
   return c.json(await serviceFor(c).updateMilestone(id, input));
 });
 
+async function parseOptionalPaymentBody(c: Context): Promise<PaymentDetailsInput | undefined> {
+  const raw = await c.req.text();
+  if (!raw || raw.trim() === '') return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  const result = paymentDetailsSchema.safeParse(parsed);
+  if (!result.success) {
+    throw new Error(result.error.issues[0]?.message || 'Datos de pago inválidos');
+  }
+  return result.data;
+}
+
 // PATCH /api/milestones/:id/pay — Cobra un hito individual
 budgetsRoutes.patch('/milestones/:id/pay', async (c) => {
   const id = requireId(c.req.param('id'), INVALID_MILESTONE_ID);
-  return c.json(await serviceFor(c).payMilestone(id));
+  const payment = await parseOptionalPaymentBody(c);
+  return c.json(await serviceFor(c).payMilestone(id, payment));
 });
 
 // PATCH /api/milestones/:id/unpay — Revierte el cobro de un hito a PENDING
@@ -93,10 +110,11 @@ budgetsRoutes.patch('/milestones/:id/unpay', async (c) => {
 // POST /api/budgets/:id/pay-all — Cobro express "Cobrar Todo" (RN-04)
 budgetsRoutes.post('/budgets/:id/pay-all', async (c) => {
   const id = requireId(c.req.param('id'), INVALID_BUDGET_ID);
+  const payment = await parseOptionalPaymentBody(c);
   return c.json({
     ok: true,
     message: 'Todos los hitos pendientes fueron cobrados exitosamente.',
-    milestones: await serviceFor(c).payAllPending(id),
+    milestones: await serviceFor(c).payAllPending(id, payment),
   });
 });
 

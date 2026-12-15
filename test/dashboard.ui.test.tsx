@@ -231,15 +231,37 @@ describe('UI Testing — Dashboard Radar & Collection History (Historial de Cobr
 
     fireEvent.change(searchInput, { target: { value: '' } });
 
-    // Confirmación en 2 pasos para "Cobrado"
+    // Confirmación mediante PaymentConfirmDialog para "Cobrado"
     const payBtn = screen.getByRole('button', { name: /Cobrado/i });
     fireEvent.click(payBtn);
     expect(api.patch).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /¿Confirmar\?/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /¿Confirmar\?/i }));
+    const confirmBtn = await screen.findByRole('button', { name: /Confirmar cobro/i });
+    fireEvent.click(confirmBtn);
     await waitFor(() => {
       expect(api.patch).toHaveBeenCalledWith('/api/milestones/m-pending-1/pay');
+    });
+  });
+
+  it('TC-DASH-07: Filtro por período en Historial de Cobros filtra por Este mes / Mes anterior / Este año', async () => {
+    render(<Dashboard initialSubTab="history" />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Historial de Cobros Registrados (2)')).toBeInTheDocument();
+    });
+
+    const lastMonthBtn = screen.getByRole('button', { name: 'Mes anterior' });
+    fireEvent.click(lastMonthBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText('Historial de Cobros Registrados (0)')).toBeInTheDocument();
+    });
+
+    const allBtn = screen.getByRole('button', { name: 'Todo' });
+    fireEvent.click(allBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText('Historial de Cobros Registrados (2)')).toBeInTheDocument();
     });
   });
 });

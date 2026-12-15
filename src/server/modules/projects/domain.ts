@@ -12,6 +12,7 @@ export interface ProjectInput {
   productionStatus?: string;
   codeRepoUrl?: string | null;
   resourcesUrl?: string | null;
+  notes?: string | null;
   hasRecurring?: number;
   recurringAmount?: number | null;
   recurringCurrency?: string;
@@ -29,6 +30,7 @@ export interface ProjectChanges {
   productionStatus?: string;
   codeRepoUrl?: string | null;
   resourcesUrl?: string | null;
+  notes?: string | null;
   hasRecurring?: number;
   recurringAmount?: number | null;
   recurringCurrency?: string;
@@ -74,6 +76,7 @@ export function buildProjectUpdate(
   if (data.productionStatus !== undefined) updateData.productionStatus = data.productionStatus;
   if (data.codeRepoUrl !== undefined) updateData.codeRepoUrl = data.codeRepoUrl || null;
   if (data.resourcesUrl !== undefined) updateData.resourcesUrl = data.resourcesUrl || null;
+  if (data.notes !== undefined) updateData.notes = data.notes || null;
   if (data.hasRecurring !== undefined) {
     updateData.hasRecurring = data.hasRecurring;
     if (data.hasRecurring === 0) {

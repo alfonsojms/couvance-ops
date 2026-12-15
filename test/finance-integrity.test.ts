@@ -95,4 +95,44 @@ describe('Ledger de renovaciones recurrentes [sqlite]', () => {
     });
     expect(bad.status).toBe(400);
   });
+
+  it('paymentMethod/paymentNote se guardan al cobrar, se limpian con unpay, y projects.notes persiste', async () => {
+    const client = await h.raw('POST', '/api/clients', { name: 'Cliente Meta' });
+    const project = await h.raw('POST', '/api/projects', {
+      clientId: client.body.id,
+      title: 'Proyecto Meta',
+      category: 'WEBAPP',
+      notes: 'Alcance inicial acordado',
+    });
+    expect(project.status).toBe(201);
+    expect(project.body.notes).toBe('Alcance inicial acordado');
+
+    const patched = await h.raw('PATCH', `/api/projects/${project.body.id}`, {
+      notes: 'Sumado módulo de reportes',
+    });
+    expect(patched.status).toBe(200);
+    expect(patched.body.notes).toBe('Sumado módulo de reportes');
+
+    const budget = await h.raw('POST', `/api/projects/${project.body.id}/budgets`, {
+      title: 'Cotización Meta',
+      totalAmount: 1000,
+      currency: 'USD',
+      milestones: [{ title: '100%', percentage: 100 }],
+    });
+    await h.raw('POST', `/api/budgets/${budget.body.id}/approve`);
+    const milestoneId = budget.body.milestones[0].id;
+
+    const paid = await h.raw('PATCH', `/api/milestones/${milestoneId}/pay`, {
+      paymentMethod: 'TRANSFER',
+      paymentNote: 'Comprobante #991',
+    });
+    expect(paid.status).toBe(200);
+    expect(paid.body.paymentMethod).toBe('TRANSFER');
+    expect(paid.body.paymentNote).toBe('Comprobante #991');
+
+    const unpaid = await h.raw('PATCH', `/api/milestones/${milestoneId}/unpay`);
+    expect(unpaid.status).toBe(200);
+    expect(unpaid.body.paymentMethod).toBeNull();
+    expect(unpaid.body.paymentNote).toBeNull();
+  });
 });

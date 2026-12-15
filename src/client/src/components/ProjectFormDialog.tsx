@@ -72,6 +72,21 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
 
             <ProjectLinksSection values={values} onFieldChange={setField} />
 
+            <div>
+              <label htmlFor="project-notes-input" className="block text-xs font-medium text-neutral-300 mb-1.5">
+                Notas operativas (opcional)
+              </label>
+              <textarea
+                id="project-notes-input"
+                rows={2}
+                maxLength={2000}
+                value={values.notes}
+                onChange={(e) => setField('notes', e.target.value)}
+                placeholder="Alcance, acuerdos con el cliente, pendientes de entrega..."
+                className="w-full rounded-md bg-neutral-950 border border-neutral-800 px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 resize-y"
+              />
+            </div>
+
             <ProjectRecurringSection values={values} onFieldChange={setField} />
 
             <DialogFooter className="flex-col-reverse xs:flex-row gap-2 xs:gap-0 pt-2">

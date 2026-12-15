@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { PaidMilestone, PendingMilestone, RecurringAlert } from '../lib/types';
 import {
+  filterPaidByPeriod,
   filterPaidMilestones,
   filterPendingMilestones,
   filterRecurringAlerts,
   sumAmounts,
   type DashboardSubTab,
+  type HistoryPeriodFilter,
 } from '../components/dashboard/helpers';
 import { useChanged } from './useChanged';
 
@@ -29,18 +31,26 @@ export function useDashboardSubTab(initialSubTab: DashboardSubTab, onSubTabChang
   return { activeSubTab, switchSubTab };
 }
 
-// Búsqueda del historial de cobros y total de lo filtrado.
+// Búsqueda y filtro por período del historial de cobros.
 export function useDashboardHistorySearch(paidMilestones: PaidMilestone[]) {
   const [historySearch, setHistorySearch] = useState('');
+  const [historyPeriod, setHistoryPeriod] = useState<HistoryPeriodFilter>('ALL');
 
-  const filteredPaidMilestones = useMemo(
-    () => filterPaidMilestones(paidMilestones, historySearch),
-    [paidMilestones, historySearch],
-  );
+  const filteredPaidMilestones = useMemo(() => {
+    const byPeriod = filterPaidByPeriod(paidMilestones, historyPeriod);
+    return filterPaidMilestones(byPeriod, historySearch);
+  }, [paidMilestones, historyPeriod, historySearch]);
 
   const filteredTotalCollected = useMemo(() => sumAmounts(filteredPaidMilestones), [filteredPaidMilestones]);
 
-  return { historySearch, setHistorySearch, filteredPaidMilestones, filteredTotalCollected };
+  return {
+    historySearch,
+    setHistorySearch,
+    historyPeriod,
+    setHistoryPeriod,
+    filteredPaidMilestones,
+    filteredTotalCollected,
+  };
 }
 
 // Búsqueda del radar pendiente (hitos pendientes y alertas recurrentes).

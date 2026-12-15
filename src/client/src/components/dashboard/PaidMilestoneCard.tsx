@@ -3,6 +3,7 @@ import { Calendar } from 'lucide-react';
 import type { PaidMilestone } from '../../lib/types';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Badge, Card } from '../ui';
+import { PAYMENT_METHOD_LABELS } from './helpers';
 
 // Vercel React Best Practice: Memoized subcomponent to isolate paid milestone rendering
 export const PaidMilestoneCard = memo<{ m: PaidMilestone }>(({ m }) => {
@@ -21,10 +22,14 @@ export const PaidMilestoneCard = memo<{ m: PaidMilestone }>(({ m }) => {
           </span>
         </div>
 
-        <div className="text-xs text-neutral-400 flex items-center gap-2 truncate">
+        <div className="text-xs text-neutral-400 flex items-center gap-2 flex-wrap">
           <span className="text-neutral-300 font-medium truncate">{m.clientName}</span>
           <span>•</span>
           <span className="text-neutral-400 truncate">{m.milestoneTitle}</span>
+          {m.paymentMethod ? (
+            <Badge variant="neutral">{PAYMENT_METHOD_LABELS[m.paymentMethod] || m.paymentMethod}</Badge>
+          ) : null}
+          {m.paymentNote ? <span className="text-[11px] text-neutral-500 italic">"{m.paymentNote}"</span> : null}
         </div>
       </div>
 

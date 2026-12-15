@@ -1,7 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { budgetsApi, financeApi, milestonesApi, projectsApi } from '../lib/resources';
-import type { FinancialMetrics, PaidMilestone, PendingMilestone, RecurringAlert } from '../lib/types';
+import type {
+  FinancialMetrics,
+  PaidMilestone,
+  PaymentDetailsInput,
+  PendingMilestone,
+  RecurringAlert,
+} from '../lib/types';
+import type { PaymentConfirmTarget } from '../components/dashboard/PaymentConfirmDialog';
 import { buildPayAllSummary } from '../components/dashboard/helpers';
 import { errorMessage } from '../lib/errors';
 import { useAsyncData } from './useAsyncData';
@@ -40,6 +47,7 @@ export function useDashboardData() {
   } = useAsyncData(fetchDashboardData, emptyDashboardData, 'Error al cargar el Radar de finanzas');
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [payAllMilestone, setPayAllMilestone] = useState<PendingMilestone | null>(null);
+  const [paymentTarget, setPaymentTarget] = useState<PaymentConfirmTarget | null>(null);
 
   // Resumen del modal "Cobrar Todo", derivado de la lista vigente de hitos pendientes.
   const payAllTarget = useMemo(
@@ -47,21 +55,42 @@ export function useDashboardData() {
     [pendingMilestones, payAllMilestone],
   );
 
-  // Cobro individual de hito
-  const payMilestone = useCallback(
-    async (id: string) => {
-      try {
-        setProcessingId(id);
-        await milestonesApi.pay(id);
-        toast.success('Hito marcado como cobrado.');
-        loadDashboardData();
-      } catch (err) {
-        toast.error(errorMessage(err, 'Error al registrar cobro'));
-      } finally {
-        setProcessingId(null);
+  const openPaymentConfirm = useCallback((target: PaymentConfirmTarget) => setPaymentTarget(target), []);
+  const closePaymentConfirm = useCallback(() => setPaymentTarget(null), []);
+
+  const confirmPayment = useCallback(
+    async (details: PaymentDetailsInput) => {
+      if (!paymentTarget) return;
+      const hasDetails = Boolean(details.paymentMethod || details.paymentNote);
+      const payload = hasDetails ? details : undefined;
+
+      if (paymentTarget.kind === 'milestone') {
+        try {
+          setProcessingId(paymentTarget.id);
+          await milestonesApi.pay(paymentTarget.id, payload);
+          toast.success('Hito marcado como cobrado.');
+          setPaymentTarget(null);
+          loadDashboardData();
+        } catch (err) {
+          toast.error(errorMessage(err, 'Error al registrar cobro'));
+        } finally {
+          setProcessingId(null);
+        }
+      } else {
+        try {
+          setProcessingId(`renew-${paymentTarget.projectId}`);
+          const res = await projectsApi.renew(paymentTarget.projectId, payload);
+          toast.success(res.message || 'Renovación extendida con éxito.');
+          setPaymentTarget(null);
+          loadDashboardData();
+        } catch (err) {
+          toast.error(errorMessage(err, 'Error al renovar servicio'));
+        } finally {
+          setProcessingId(null);
+        }
       }
     },
-    [loadDashboardData],
+    [paymentTarget, loadDashboardData],
   );
 
   // Abrir modal para Cobro Express "Cobrar Todo". Callback estable para no re-renderizar
@@ -112,8 +141,11 @@ export function useDashboardData() {
     loading,
     processingId,
     payAllTarget,
+    paymentTarget,
     reload: loadDashboardData,
-    payMilestone,
+    openPaymentConfirm,
+    closePaymentConfirm,
+    confirmPayment,
     openPayAll,
     closePayAll,
     confirmPayAll,

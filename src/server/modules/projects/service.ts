@@ -13,6 +13,7 @@ import {
 } from './domain';
 import type { ClientRow, ProjectRow, ProjectsRepository, RecurringPaymentRow } from './repository';
 import type { ProjectCategory, ProjectCreateInput, ProjectStatusFilter } from './schemas';
+import type { PaymentDetailsInput } from '../budgets/schemas';
 
 const PROJECT_NOT_FOUND = 'Proyecto no encontrado';
 
@@ -73,6 +74,7 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
         productionStatus: input.productionStatus,
         codeRepoUrl: input.codeRepoUrl || null,
         resourcesUrl: input.resourcesUrl || null,
+        notes: input.notes || null,
         hasRecurring: input.hasRecurring,
         recurringAmount: input.hasRecurring ? input.recurringAmount || null : null,
         recurringCurrency: input.recurringCurrency,
@@ -123,7 +125,7 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
     },
 
     /** RN-08: suma un período a la fecha de renovación, registra el cobro en recurring_payments y devuelve la nueva fecha. */
-    async renewProject(id: string): Promise<string> {
+    async renewProject(id: string, paymentDetails?: PaymentDetailsInput): Promise<string> {
       const project = await requireProject(id);
       if (project.hasRecurring !== 1 || !project.recurringRenewalDate) {
         throw invalid('El proyecto no tiene un servicio recurrente configurado con fecha de renovación.');
@@ -144,6 +146,8 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
               period: project.recurringPeriod,
               renewalDate: nextRenewalDate,
               paidAt: nowIso,
+              paymentMethod: paymentDetails?.paymentMethod || null,
+              paymentNote: paymentDetails?.paymentNote?.trim() || null,
               createdAt: nowIso,
             }
           : null;

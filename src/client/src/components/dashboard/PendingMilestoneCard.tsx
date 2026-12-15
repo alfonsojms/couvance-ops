@@ -1,15 +1,16 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo } from 'react';
 import { Calendar, Check, Zap } from 'lucide-react';
 import type { PendingMilestone } from '../../lib/types';
 import { formatCurrency } from '../../lib/utils';
 import { WhatsAppButton } from '../WhatsAppButton';
 import { Button, Badge, Card } from '../ui';
 import { getMilestoneUrgency } from './helpers';
+import type { PaymentConfirmTarget } from './PaymentConfirmDialog';
 
 interface PendingMilestoneCardProps {
   m: PendingMilestone;
   processingId: string | null;
-  onPay: (id: string) => void;
+  onPay: (target: PaymentConfirmTarget) => void;
   onOpenPayAll: (m: PendingMilestone) => void;
   onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
@@ -17,26 +18,6 @@ interface PendingMilestoneCardProps {
 // Vercel React Best Practice: Memoized subcomponent to isolate pending milestone updates
 export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(
   ({ m, processingId, onPay, onOpenPayAll, onOpenProject }) => {
-    const [confirmingPay, setConfirmingPay] = useState(false);
-    const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    useEffect(() => {
-      return () => {
-        if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
-      };
-    }, []);
-
-    const handlePayClick = () => {
-      if (!confirmingPay) {
-        setConfirmingPay(true);
-        confirmTimerRef.current = setTimeout(() => setConfirmingPay(false), 4000);
-        return;
-      }
-      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
-      setConfirmingPay(false);
-      onPay(m.id);
-    };
-
     const urgency = getMilestoneUrgency(m.dueDate);
   const waMessage = `Hola ${m.clientName}, te escribimos de Couvance para recordarte sobre el hito "${m.milestoneTitle}" correspondiente al proyecto ${m.projectTitle} por un total de ${formatCurrency(m.amount, m.currency)}. ¡Quedamos atentos a tu comprobante!`;
   const isPaying = processingId === m.id;
@@ -96,7 +77,7 @@ export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(
             className="w-full sm:w-auto justify-center px-2 sm:px-3 text-xs"
           />
 
-          {/* Botón Cobrado Individual (confirmación en 2 pasos) */}
+          {/* Botón Cobrado Individual */}
           <Button
             type="button"
             variant="secondary"
@@ -104,14 +85,21 @@ export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(
             touchFriendly
             disabled={isPaying}
             isLoading={isPaying}
-            onClick={handlePayClick}
-            title={confirmingPay ? 'Confirmar cobro del hito' : 'Marcar hito como cobrado'}
-            className={`w-full sm:w-auto justify-center px-2 sm:px-3 text-xs shrink-0 ${
-              confirmingPay ? 'border-[#BDEF00]/60 bg-[#BDEF00]/15 text-[#d4ff33]' : ''
-            }`}
+            onClick={() =>
+              onPay({
+                kind: 'milestone',
+                id: m.id,
+                title: m.projectTitle,
+                subtitle: `${m.clientName} · ${m.milestoneTitle}`,
+                amount: m.amount,
+                currency: m.currency,
+              })
+            }
+            title="Marcar hito como cobrado"
+            className="w-full sm:w-auto justify-center px-2 sm:px-3 text-xs shrink-0"
           >
             <Check className="w-3.5 h-3.5 text-[#BDEF00] shrink-0" />
-            <span>{confirmingPay ? '¿Confirmar?' : 'Cobrado'}</span>
+            <span>Cobrado</span>
           </Button>
 
           {/* Botón Cobro Express "Cobrar Todo" */}

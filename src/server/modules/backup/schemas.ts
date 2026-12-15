@@ -21,6 +21,7 @@ const projectBackupRow = z.object({
   productionStatus: z.string().min(1),
   codeRepoUrl: z.string().nullable().optional(),
   resourcesUrl: z.string().nullable().optional(),
+  notes: z.string().nullable().optional(),
   hasRecurring: z.number().int(),
   recurringAmount: z.number().nullable().optional(),
   recurringCurrency: z.string().min(1),
@@ -50,6 +51,8 @@ const milestoneBackupRow = z.object({
   dueDate: z.string().nullable().optional(),
   status: z.string().min(1),
   paidAt: z.string().nullable().optional(),
+  paymentMethod: z.string().nullable().optional(),
+  paymentNote: z.string().nullable().optional(),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
 });
@@ -62,6 +65,8 @@ const recurringPaymentBackupRow = z.object({
   period: z.string().min(1),
   renewalDate: z.string().min(1),
   paidAt: z.string().min(1),
+  paymentMethod: z.string().nullable().optional(),
+  paymentNote: z.string().nullable().optional(),
   createdAt: z.string().min(1),
 });
 

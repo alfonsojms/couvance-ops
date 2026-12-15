@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { getDb } from '../../db';
 import { parseBody, requireId } from '../../shared/http';
+import { paymentDetailsSchema, type PaymentDetailsInput } from '../budgets/schemas';
 import { createProjectsRepository } from './repository';
 import { parseProjectStatusFilter, projectCreateSchema, projectSoftEditSchema, projectUpdateSchema } from './schemas';
 import { createProjectsService } from './service';
@@ -14,7 +15,17 @@ export const projectsServiceFor = (c: Context) => createProjectsService(createPr
  * POST /api/projects/:id/renew y los alias de /api/finance.
  */
 export async function renewProjectResponse(c: Context, projectId: string) {
-  const nextRenewalDate = await projectsServiceFor(c).renewProject(projectId);
+  let payment: PaymentDetailsInput | undefined;
+  const raw = await c.req.text();
+  if (raw && raw.trim() !== '') {
+    try {
+      const parsed = paymentDetailsSchema.safeParse(JSON.parse(raw));
+      if (parsed.success) payment = parsed.data;
+    } catch {
+      // ignore non-JSON empty bodies
+    }
+  }
+  const nextRenewalDate = await projectsServiceFor(c).renewProject(projectId, payment);
   return c.json({
     ok: true,
     message: `Renovación registrada exitosamente. Próxima fecha: ${nextRenewalDate}`,

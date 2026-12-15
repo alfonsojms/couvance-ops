@@ -3,14 +3,15 @@ import type { PendingMilestone, RecurringAlert } from '../../lib/types';
 import { Card } from '../ui';
 import { PendingMilestoneCard } from './PendingMilestoneCard';
 import { RecurringAlertCard } from './RecurringAlertCard';
+import type { PaymentConfirmTarget } from './PaymentConfirmDialog';
 
 interface PendingViewProps {
   recurringAlerts: RecurringAlert[];
   pendingMilestones: PendingMilestone[];
   pendingSearch?: string;
   processingId: string | null;
-  onRenew: (projectId: string) => void;
-  onPay: (id: string) => void;
+  onRenew: (target: PaymentConfirmTarget) => void;
+  onPay: (target: PaymentConfirmTarget) => void;
   onOpenPayAll: (m: PendingMilestone) => void;
   onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }

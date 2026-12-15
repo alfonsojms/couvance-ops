@@ -62,6 +62,8 @@ export function createFinanceService(repo: FinanceRepository, clock: ServiceCloc
         currency: r.currency,
         paidAt: r.paidAt,
         dueDate: r.renewalDate,
+        paymentMethod: r.paymentMethod,
+        paymentNote: r.paymentNote,
         kind: 'RECURRING' as const,
       }));
 

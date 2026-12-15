@@ -4,11 +4,12 @@ import type { RecurringAlert } from '../../lib/types';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { WhatsAppButton } from '../WhatsAppButton';
 import { Button, Badge, Card, CardPanel } from '../ui';
+import type { PaymentConfirmTarget } from './PaymentConfirmDialog';
 
 interface RecurringAlertCardProps {
   rec: RecurringAlert;
   processingId: string | null;
-  onRenew: (projectId: string) => void;
+  onRenew: (target: PaymentConfirmTarget) => void;
   onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
 
@@ -75,7 +76,16 @@ export const RecurringAlertCard = memo<RecurringAlertCardProps>(({ rec, processi
           touchFriendly
           disabled={isRenewing}
           isLoading={isRenewing}
-          onClick={() => onRenew(rec.projectId)}
+          onClick={() =>
+            onRenew({
+              kind: 'recurring',
+              projectId: rec.projectId,
+              title: rec.projectTitle,
+              subtitle: `${rec.clientName} · Renovación ${renewalPeriodLabel}`,
+              amount: rec.recurringAmount || 0,
+              currency: rec.recurringCurrency,
+            })
+          }
           title={`Cobrar y renovar servicio (+1 ${renewalPeriodLabel})`}
           className="w-full justify-center text-xs"
         >

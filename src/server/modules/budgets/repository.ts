@@ -105,22 +105,42 @@ export function createBudgetsRepository(db: AppDatabase) {
     async markMilestonePending(id: string, nowIso: string): Promise<void> {
       await db
         .update(milestones)
-        .set({ status: 'PENDING', paidAt: null, updatedAt: nowIso })
+        .set({ status: 'PENDING', paidAt: null, paymentMethod: null, paymentNote: null, updatedAt: nowIso })
         .where(eq(milestones.id, id));
     },
 
-    async markMilestonePaid(id: string, nowIso: string): Promise<void> {
+    async markMilestonePaid(
+      id: string,
+      nowIso: string,
+      payment?: { paymentMethod?: string | null; paymentNote?: string | null },
+    ): Promise<void> {
       await db
         .update(milestones)
-        .set({ status: 'PAID', paidAt: nowIso, updatedAt: nowIso })
+        .set({
+          status: 'PAID',
+          paidAt: nowIso,
+          paymentMethod: payment?.paymentMethod || null,
+          paymentNote: payment?.paymentNote?.trim() || null,
+          updatedAt: nowIso,
+        })
         .where(eq(milestones.id, id));
     },
 
     /** RN-04: un solo UPDATE marca PAID todos los hitos PENDING del presupuesto. */
-    async markPendingMilestonesPaid(budgetId: string, nowIso: string): Promise<void> {
+    async markPendingMilestonesPaid(
+      budgetId: string,
+      nowIso: string,
+      payment?: { paymentMethod?: string | null; paymentNote?: string | null },
+    ): Promise<void> {
       await db
         .update(milestones)
-        .set({ status: 'PAID', paidAt: nowIso, updatedAt: nowIso })
+        .set({
+          status: 'PAID',
+          paidAt: nowIso,
+          paymentMethod: payment?.paymentMethod || null,
+          paymentNote: payment?.paymentNote?.trim() || null,
+          updatedAt: nowIso,
+        })
         .where(and(eq(milestones.budgetId, budgetId), eq(milestones.status, 'PENDING')));
     },
   };

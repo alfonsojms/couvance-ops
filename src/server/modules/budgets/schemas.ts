@@ -60,6 +60,19 @@ export const milestoneUpdateSchema = z.object({
   dueDate: milestoneInputSchema.shape.dueDate,
 });
 
+export const PAYMENT_METHODS = ['TRANSFER', 'MERCADOPAGO', 'PAYPAL', 'CASH', 'CRYPTO', 'OTHER'] as const;
+
+export const paymentDetailsSchema = z.object({
+  paymentMethod: z.enum(PAYMENT_METHODS).optional().nullable(),
+  paymentNote: z
+    .string()
+    .transform(sanitizeString)
+    .refine((v) => v.length <= 200, 'La nota de pago no puede superar los 200 caracteres')
+    .optional()
+    .nullable(),
+});
+
 export type MilestoneInput = z.infer<typeof milestoneInputSchema>;
 export type MilestoneUpdateInput = z.infer<typeof milestoneUpdateSchema>;
 export type BudgetCreateInput = z.infer<typeof budgetCreateSchema>;
+export type PaymentDetailsInput = z.infer<typeof paymentDetailsSchema>;

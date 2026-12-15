@@ -71,6 +71,8 @@ export function createFinanceRepository(db: AppDatabase) {
           currency: budgets.currency,
           paidAt: effectivePaidAt,
           dueDate: milestones.dueDate,
+          paymentMethod: milestones.paymentMethod,
+          paymentNote: milestones.paymentNote,
         })
         .from(milestones)
         .innerJoin(budgets, eq(milestones.budgetId, budgets.id))
@@ -112,6 +114,8 @@ export function createFinanceRepository(db: AppDatabase) {
           period: recurringPayments.period,
           renewalDate: recurringPayments.renewalDate,
           paidAt: recurringPayments.paidAt,
+          paymentMethod: recurringPayments.paymentMethod,
+          paymentNote: recurringPayments.paymentNote,
         })
         .from(recurringPayments)
         .innerJoin(projects, eq(recurringPayments.projectId, projects.id))

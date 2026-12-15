@@ -8,6 +8,7 @@ import { SubTabBar } from '../components/dashboard/SubTabBar';
 import { PendingView } from '../components/dashboard/PendingView';
 import { HistoryView } from '../components/dashboard/HistoryView';
 import { PayAllDialog } from '../components/dashboard/PayAllDialog';
+import { PaymentConfirmDialog } from '../components/dashboard/PaymentConfirmDialog';
 
 export type PaidMilestoneDTO = PaidMilestone;
 
@@ -23,9 +24,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending',
   const data = useDashboardData();
   const { pendingSearch, setPendingSearch, filteredPendingMilestones, filteredRecurringAlerts } =
     useDashboardPendingSearch(data.pendingMilestones, data.recurringAlerts);
-  const { historySearch, setHistorySearch, filteredPaidMilestones, filteredTotalCollected } = useDashboardHistorySearch(
-    data.paidMilestones,
-  );
+  const {
+    historySearch,
+    setHistorySearch,
+    historyPeriod,
+    setHistoryPeriod,
+    filteredPaidMilestones,
+    filteredTotalCollected,
+  } = useDashboardHistorySearch(data.paidMilestones);
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto">
@@ -51,8 +57,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending',
           pendingMilestones={filteredPendingMilestones}
           pendingSearch={pendingSearch}
           processingId={data.processingId}
-          onRenew={data.renewProject}
-          onPay={data.payMilestone}
+          onRenew={data.openPaymentConfirm}
+          onPay={data.openPaymentConfirm}
           onOpenPayAll={data.openPayAll}
           onOpenProject={onOpenProject}
         />
@@ -63,8 +69,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending',
           milestones={filteredPaidMilestones}
           totalAmount={filteredTotalCollected}
           historySearch={historySearch}
+          historyPeriod={historyPeriod}
+          onPeriodChange={setHistoryPeriod}
         />
       ) : null}
+
+      <PaymentConfirmDialog
+        target={data.paymentTarget}
+        isProcessing={Boolean(data.processingId && !data.processingId.startsWith('budget-'))}
+        onClose={data.closePaymentConfirm}
+        onConfirm={data.confirmPayment}
+      />
 
       <PayAllDialog
         target={data.payAllTarget}

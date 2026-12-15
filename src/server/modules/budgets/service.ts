@@ -11,7 +11,7 @@ import {
   type ComputedMilestone,
 } from './domain';
 import type { BudgetRow, BudgetsRepository, BudgetWithMilestones, MilestoneRow } from './repository';
-import type { BudgetCreateInput, MilestoneUpdateInput } from './schemas';
+import type { BudgetCreateInput, MilestoneUpdateInput, PaymentDetailsInput } from './schemas';
 
 const BUDGET_NOT_FOUND = 'Presupuesto no encontrado';
 
@@ -27,6 +27,8 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
       dueDate: m.dueDate,
       status: 'DRAFT',
       paidAt: null,
+      paymentMethod: null,
+      paymentNote: null,
       createdAt: nowIso,
       updatedAt: nowIso,
     }));
@@ -153,7 +155,7 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
     },
 
     /** S8: cobra un hito PENDING; un hito ya PAID se devuelve intacto (idempotente). */
-    async payMilestone(id: string): Promise<MilestoneRow> {
+    async payMilestone(id: string, payment?: PaymentDetailsInput): Promise<MilestoneRow> {
       const milestone = await repo.findMilestone(id);
       if (!milestone) throw notFound('Hito no encontrado');
 
@@ -165,7 +167,7 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
         case 'already-paid':
           return milestone;
         case 'pay': {
-          await repo.markMilestonePaid(id, clock.now());
+          await repo.markMilestonePaid(id, clock.now(), payment);
           const updated = await repo.findMilestone(id);
           return updated ?? milestone;
         }
@@ -173,9 +175,9 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
     },
 
     /** RN-04: marca PAID todos los hitos PENDING del presupuesto. */
-    async payAllPending(budgetId: string): Promise<MilestoneRow[]> {
+    async payAllPending(budgetId: string, payment?: PaymentDetailsInput): Promise<MilestoneRow[]> {
       await requireBudget(budgetId);
-      await repo.markPendingMilestonesPaid(budgetId, clock.now());
+      await repo.markPendingMilestonesPaid(budgetId, clock.now(), payment);
       return repo.listMilestones(budgetId);
     },
 

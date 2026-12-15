@@ -17,6 +17,7 @@ export interface ProjectFormValues {
   productionStatus: ProductionStatus;
   codeRepoUrl: string;
   resourcesUrl: string;
+  notes: string;
   hasRecurring: boolean;
   recurringAmount: string;
   recurringCurrency: string;
@@ -36,6 +37,7 @@ export function emptyProjectFormValues(clients: ClientRef[]): ProjectFormValues 
     productionStatus: 'ACTIVE',
     codeRepoUrl: '',
     resourcesUrl: '',
+    notes: '',
     hasRecurring: false,
     recurringAmount: '',
     recurringCurrency: 'USD',
@@ -54,6 +56,7 @@ export function projectFormValuesFrom(initial: ProjectFormData): ProjectFormValu
     productionStatus: initial.productionStatus || 'ACTIVE',
     codeRepoUrl: initial.codeRepoUrl || '',
     resourcesUrl: initial.resourcesUrl || '',
+    notes: initial.notes || '',
     hasRecurring: initial.hasRecurring === 1,
     recurringAmount:
       initial.recurringAmount !== undefined && initial.recurringAmount !== null ? String(initial.recurringAmount) : '',
@@ -98,6 +101,7 @@ export function buildProjectCreateInput(values: ProjectFormValues): ProjectCreat
     productionStatus: values.productionStatus,
     codeRepoUrl: values.codeRepoUrl.trim() || null,
     resourcesUrl: values.resourcesUrl.trim() || null,
+    notes: values.notes.trim() || null,
     hasRecurring: hasRecurring ? 1 : 0,
     recurringAmount: hasRecurring && recurringAmount ? parseFloat(recurringAmount) : null,
     recurringCurrency: values.recurringCurrency.trim() || 'USD',
@@ -134,6 +138,11 @@ export function buildProjectPatch(values: ProjectFormValues, initial: ProjectFor
   const cleanResUrl = values.resourcesUrl.trim() || null;
   if (cleanResUrl !== (initial.resourcesUrl || null)) {
     diff.resourcesUrl = cleanResUrl;
+  }
+
+  const cleanNotes = values.notes.trim() || null;
+  if (cleanNotes !== (initial.notes || null)) {
+    diff.notes = cleanNotes;
   }
 
   const newHasRecurring = values.hasRecurring ? 1 : 0;

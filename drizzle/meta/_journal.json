@@ -15,6 +15,13 @@
       "when": 1797346292193,
       "tag": "0001_parched_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797347825188,
+      "tag": "0002_good_vindicator",
+      "breakpoints": true
     }
   ]
 }

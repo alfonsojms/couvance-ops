@@ -37,6 +37,7 @@ export const projects = sqliteTable('projects', {
   productionStatus: text('production_status').notNull().default('ACTIVE'), // 'ACTIVE' | 'INACTIVE'
   codeRepoUrl: text('code_repo_url'),
   resourcesUrl: text('resources_url'),
+  notes: text('notes'),
   hasRecurring: integer('has_recurring').notNull().default(0), // 0 | 1
   recurringAmount: real('recurring_amount'),
   recurringCurrency: text('recurring_currency').notNull().default('USD'),
@@ -72,6 +73,8 @@ export const milestones = sqliteTable('milestones', {
   dueDate: text('due_date'), // YYYY-MM-DD
   status: text('status').notNull().default('DRAFT'), // 'DRAFT' | 'PENDING' | 'PAID' | 'CANCELLED'
   paidAt: text('paid_at'),
+  paymentMethod: text('payment_method'),
+  paymentNote: text('payment_note'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
@@ -87,6 +90,8 @@ export const recurringPayments = sqliteTable('recurring_payments', {
   period: text('period').notNull(), // 'MONTHLY' | 'ANNUALLY'
   renewalDate: text('renewal_date').notNull(), // YYYY-MM-DD
   paidAt: text('paid_at').notNull(),
+  paymentMethod: text('payment_method'),
+  paymentNote: text('payment_note'),
   createdAt: text('created_at').notNull(),
 });
 

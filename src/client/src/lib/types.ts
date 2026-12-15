@@ -7,6 +7,12 @@ export type ProductionStatus = 'ACTIVE' | 'INACTIVE';
 export type RecurringPeriod = 'MONTHLY' | 'ANNUALLY';
 export type BudgetStatus = 'DRAFT' | 'SENT' | 'APPROVED' | 'REJECTED';
 export type MilestoneStatus = 'DRAFT' | 'PENDING' | 'PAID' | 'CANCELLED';
+export type PaymentMethod = 'TRANSFER' | 'MERCADOPAGO' | 'PAYPAL' | 'CASH' | 'CRYPTO' | 'OTHER';
+
+export interface PaymentDetailsInput {
+  paymentMethod?: PaymentMethod | null;
+  paymentNote?: string | null;
+}
 
 /** Respuesta genérica de las acciones sin recurso de vuelta. */
 export interface OkMessage {
@@ -60,6 +66,7 @@ export interface Project {
   productionStatus: ProductionStatus;
   codeRepoUrl?: string | null;
   resourcesUrl?: string | null;
+  notes?: string | null;
   hasRecurring: number;
   recurringAmount?: number | null;
   recurringCurrency: string;
@@ -88,6 +95,7 @@ export interface ProjectFormData {
   productionStatus?: ProductionStatus;
   codeRepoUrl?: string | null;
   resourcesUrl?: string | null;
+  notes?: string | null;
   hasRecurring?: number;
   recurringAmount?: number | null;
   recurringCurrency?: string;
@@ -108,6 +116,7 @@ export interface ProjectCreateInput {
   productionStatus: ProductionStatus;
   codeRepoUrl: string | null;
   resourcesUrl: string | null;
+  notes: string | null;
   hasRecurring: number;
   recurringAmount: number | null;
   recurringCurrency: string;
@@ -133,6 +142,8 @@ export interface Milestone {
   dueDate?: string | null;
   status: MilestoneStatus;
   paidAt?: string | null;
+  paymentMethod?: PaymentMethod | null;
+  paymentNote?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -239,6 +250,8 @@ export interface PaidMilestone {
   clientId: string;
   clientName: string;
   clientPhone?: string | null;
+  paymentMethod?: PaymentMethod | null;
+  paymentNote?: string | null;
   kind?: 'MILESTONE' | 'RECURRING';
 }
 

@@ -3,6 +3,40 @@ import type { PaidMilestone, PendingMilestone, RecurringAlert } from '../../lib/
 import { formatDate } from '../../lib/utils';
 
 export type DashboardSubTab = 'pending' | 'history';
+export type HistoryPeriodFilter = 'ALL' | 'THIS_MONTH' | 'LAST_MONTH' | 'THIS_YEAR';
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  TRANSFER: 'Transferencia',
+  MERCADOPAGO: 'MercadoPago',
+  PAYPAL: 'PayPal',
+  CASH: 'Efectivo',
+  CRYPTO: 'Crypto',
+  OTHER: 'Otro',
+};
+
+export function filterPaidByPeriod(
+  paid: PaidMilestone[],
+  period: HistoryPeriodFilter,
+  now: Date = new Date(),
+): PaidMilestone[] {
+  if (period === 'ALL') return paid;
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const lastMonthDate = new Date(currentYear, currentMonth - 1, 1);
+  const lastMonthYear = lastMonthDate.getFullYear();
+  const lastMonth = lastMonthDate.getMonth();
+
+  return paid.filter((m) => {
+    const d = new Date(m.paidAt);
+    if (isNaN(d.getTime())) return false;
+    const y = d.getFullYear();
+    const mo = d.getMonth();
+    if (period === 'THIS_MONTH') return y === currentYear && mo === currentMonth;
+    if (period === 'LAST_MONTH') return y === lastMonthYear && mo === lastMonth;
+    if (period === 'THIS_YEAR') return y === currentYear;
+    return true;
+  });
+}
 
 export interface PayAllModalData {
   budgetId: string;
