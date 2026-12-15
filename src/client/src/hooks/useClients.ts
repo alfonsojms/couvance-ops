@@ -40,7 +40,7 @@ export function useClientDeletion(onDeleted: () => void) {
     // Validación preventiva en cliente antes de llamada
     if (clientToDelete.projectsCount > 0) {
       setConflictMessage(
-        `No es posible eliminar a "${clientToDelete.name}" porque tiene ${clientToDelete.projectsCount} proyecto(s) vinculado(s). Para preservar la integridad contable, primero reasigna o elimina los proyectos asociados.`,
+        `No es posible eliminar a "${clientToDelete.name}" porque tiene ${clientToDelete.projectsCount} proyecto(s) vinculado(s). Elimina primero los proyectos en Prospecto sin cobros.`,
       );
       return;
     }

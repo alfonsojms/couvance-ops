@@ -91,6 +91,13 @@ export function createBudgetsRepository(db: AppDatabase) {
       await db.update(budgets).set({ status: 'REJECTED', updatedAt: nowIso }).where(eq(budgets.id, id));
     },
 
+    async deleteBudgetWithMilestones(id: string): Promise<void> {
+      await runAtomic(db, [
+        db.delete(milestones).where(eq(milestones.budgetId, id)),
+        db.delete(budgets).where(eq(budgets.id, id)),
+      ]);
+    },
+
     async updateMilestoneDueDate(id: string, dueDate: string | null, nowIso: string): Promise<void> {
       await db.update(milestones).set({ dueDate, updatedAt: nowIso }).where(eq(milestones.id, id));
     },

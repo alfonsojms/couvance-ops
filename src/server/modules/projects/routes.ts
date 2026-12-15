@@ -60,4 +60,11 @@ projectsRoutes.post('/:id/renew', async (c) => {
   return renewProjectResponse(c, requireId(c.req.param('id'), INVALID_PROJECT_ID));
 });
 
+// DELETE /api/projects/:id — Elimina un proyecto PROSPECT sin hitos cobrados
+projectsRoutes.delete('/:id', async (c) => {
+  const id = requireId(c.req.param('id'), INVALID_PROJECT_ID);
+  await projectsServiceFor(c).deleteProject(id);
+  return c.json({ ok: true, message: 'Proyecto eliminado exitosamente.' });
+});
+
 export default projectsRoutes;

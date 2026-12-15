@@ -26,9 +26,11 @@ export function useProjectsData() {
     reload: loadProjects,
   } = useAsyncData(fetchProjectsPageData, emptyProjectsPageData, 'Error al cargar proyectos');
 
-  // Confirmación de cancelación de proyecto
+  // Confirmación de cancelación y eliminación de proyecto
   const [projectToCancel, setProjectToCancel] = useState<ProjectListItem | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<ProjectListItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Marcar como Completado
   const completeProject = useCallback(
@@ -75,6 +77,23 @@ export function useProjectsData() {
     }
   };
 
+  // Confirmar Eliminación de Proyecto Prospecto sin cobros
+  const confirmDeleteProject = async () => {
+    if (!projectToDelete) return;
+
+    setDeleting(true);
+    try {
+      await projectsApi.remove(projectToDelete.id);
+      toast.success('Proyecto eliminado exitosamente');
+      setProjectToDelete(null);
+      loadProjects();
+    } catch (err) {
+      toast.error(errorMessage(err, 'Error al eliminar proyecto'));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return {
     projects,
     clients,
@@ -86,5 +105,9 @@ export function useProjectsData() {
     setProjectToCancel,
     cancelling,
     confirmCancelProject,
+    projectToDelete,
+    setProjectToDelete,
+    deleting,
+    confirmDeleteProject,
   };
 }

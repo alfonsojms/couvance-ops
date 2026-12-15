@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyRound, HelpCircle } from 'lucide-react';
+import { KeyRound, HelpCircle, Upload } from 'lucide-react';
 import type { SecurityTab } from '../../hooks/useSecuritySettings';
 
 interface SecurityTabsProps {
@@ -24,6 +24,10 @@ export const SecurityTabs: React.FC<SecurityTabsProps> = ({ activeTab, onChange 
     <button type="button" onClick={() => onChange('questions')} className={tabClass(activeTab === 'questions')}>
       <HelpCircle className="w-3.5 h-3.5" />
       <span>Preguntas Secretas</span>
+    </button>
+    <button type="button" onClick={() => onChange('backup')} className={tabClass(activeTab === 'backup')}>
+      <Upload className="w-3.5 h-3.5" />
+      <span>Respaldo</span>
     </button>
   </div>
 );

@@ -1,8 +1,11 @@
+import { api } from '../api';
+
 export const backupApi = {
-  /** Descarga el respaldo JSON como archivo; usa `fetch` directo porque la respuesta es un adjunto. */
-  exportFile: async (): Promise<Blob> => {
+  async exportFile(): Promise<Blob> {
     const res = await fetch('/api/backup/export', { credentials: 'include' });
     if (!res.ok) throw new Error('Error al generar respaldo');
     return res.blob();
   },
+  importData: (payload: unknown) =>
+    api.post<{ ok: boolean; message: string; counts: Record<string, number> }>('/api/backup/import', payload),
 };

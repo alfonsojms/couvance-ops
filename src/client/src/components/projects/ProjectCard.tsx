@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw, RotateCcw } from 'lucide-react';
+import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import type { ProjectListItem } from '../../lib/types';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Button, Badge, BadgeStatus, Card, CardPanel } from '../ui';
@@ -41,11 +41,12 @@ export interface ProjectCardProps {
   onCompleteProject: (projectId: string) => void;
   onReopenProject?: (projectId: string) => void;
   onSelectCancel: (p: ProjectListItem) => void;
+  onSelectDelete?: (p: ProjectListItem) => void;
 }
 
 // Vercel React Best Practice: Memoized project card to avoid full-list re-renders
 export const ProjectCardItem = memo<ProjectCardProps>(
-  ({ p, onOpenBudgets, onEditProject, onCompleteProject, onReopenProject, onSelectCancel }) => {
+  ({ p, onOpenBudgets, onEditProject, onCompleteProject, onReopenProject, onSelectCancel, onSelectDelete }) => {
     const isCancelled = p.status === 'CANCELLED';
 
     return (
@@ -155,6 +156,21 @@ export const ProjectCardItem = memo<ProjectCardProps>(
               </Button>
             ) : null}
 
+            {p.status === 'PROSPECT' && p.totalPaid === 0 && onSelectDelete ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                touchFriendly
+                onClick={() => onSelectDelete(p)}
+                aria-label={`Eliminar proyecto ${p.title}`}
+                title="Eliminar proyecto en Prospecto"
+                className="text-neutral-400 hover:text-rose-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            ) : null}
+
             {!isCancelled ? (
               <Button
                 type="button"
@@ -197,6 +213,21 @@ export const ProjectCardItem = memo<ProjectCardProps>(
                 className="text-neutral-400 hover:text-sky-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
               >
                 <RotateCcw className="w-4 h-4" />
+              </Button>
+            ) : null}
+
+            {p.status === 'PROSPECT' && p.totalPaid === 0 && onSelectDelete ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                touchFriendly
+                onClick={() => onSelectDelete(p)}
+                aria-label={`Eliminar proyecto ${p.title}`}
+                title="Eliminar proyecto en Prospecto"
+                className="text-neutral-400 hover:text-rose-400 hover:bg-neutral-800/80 min-h-[44px] min-w-[44px]"
+              >
+                <Trash2 className="w-4 h-4" />
               </Button>
             ) : null}
 

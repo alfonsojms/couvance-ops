@@ -58,6 +58,11 @@ export function canDecideBudget(status: string): boolean {
   return status === 'DRAFT' || status === 'SENT';
 }
 
+/** Solo un presupuesto en borrador o rechazado se puede eliminar. */
+export function canDeleteBudget(status: string): boolean {
+  return status === 'DRAFT' || status === 'REJECTED';
+}
+
 /** Solo se puede deshacer el cobro de un hito que está en PAID. */
 export function canUnpayMilestone(status: string): boolean {
   return status === 'PAID';

@@ -4,7 +4,7 @@ import { authApi } from '../lib/resources';
 import { errorMessage } from '../lib/errors';
 import { useChanged } from './useChanged';
 
-export type SecurityTab = 'pin' | 'questions';
+export type SecurityTab = 'pin' | 'questions' | 'backup';
 
 // Estado y casos de uso del modal de seguridad: cambio de PIN y edición de preguntas secretas.
 export function useSecuritySettings(isOpen: boolean, onClose: () => void) {

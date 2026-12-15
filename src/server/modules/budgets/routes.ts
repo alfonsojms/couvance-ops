@@ -64,6 +64,13 @@ budgetsRoutes.post('/budgets/:id/reject', async (c) => {
   return c.json({ ok: true, message: 'Presupuesto rechazado.', budget: await serviceFor(c).rejectBudget(id) });
 });
 
+// DELETE /api/budgets/:id — Elimina presupuesto en estado DRAFT o REJECTED
+budgetsRoutes.delete('/budgets/:id', async (c) => {
+  const id = requireId(c.req.param('id'), INVALID_BUDGET_ID);
+  await serviceFor(c).deleteBudget(id);
+  return c.json({ ok: true, message: 'Presupuesto eliminado.' });
+});
+
 // PATCH /api/milestones/:id — Actualiza fecha de vencimiento del hito
 budgetsRoutes.patch('/milestones/:id', async (c) => {
   const id = requireId(c.req.param('id'), INVALID_MILESTONE_ID);

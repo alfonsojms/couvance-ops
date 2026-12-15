@@ -1,5 +1,5 @@
 import { api } from '../api';
-import type { Project, ProjectCreateInput, ProjectListItem, ProjectPatch, RenewResult } from '../types';
+import type { OkMessage, Project, ProjectCreateInput, ProjectListItem, ProjectPatch, RenewResult } from '../types';
 
 export const projectsApi = {
   list: () => api.get<ProjectListItem[]>('/api/projects'),
@@ -9,4 +9,5 @@ export const projectsApi = {
   /** Completar o cancelar (RN-05: cancelar preserva los hitos cobrados). */
   setStatus: (id: string, status: 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED') => api.put<Project>(`/api/projects/${id}`, { status }),
   renew: (id: string) => api.post<RenewResult>(`/api/projects/${id}/renew`),
+  remove: (id: string) => api.del<OkMessage>(`/api/projects/${id}`),
 };

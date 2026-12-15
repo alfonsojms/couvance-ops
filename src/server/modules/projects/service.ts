@@ -145,6 +145,20 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
       return nextRenewalDate;
     },
 
+    /** Elimina un proyecto en estado PROSPECT sin hitos cobrados. */
+    async deleteProject(id: string): Promise<void> {
+      const project = await requireProject(id);
+      if (project.status !== 'PROSPECT') {
+        throw conflict('Solo se pueden eliminar proyectos en estado PROSPECT. Para otros estados, utiliza Cancelar.');
+      }
+      const projectBudgets = await repo.listBudgetsWithMilestones(id);
+      const hasPaid = projectBudgets.some((b) => b.milestones.some((m) => m.status === 'PAID'));
+      if (hasPaid) {
+        throw conflict('No se puede eliminar un proyecto que tiene hitos cobrados.');
+      }
+      await repo.deleteProjectCascade(id);
+    },
+
     /** RN-07: portafolio público, filtrable por categoría. */
     async listShowcase(categoryFilter: ProjectCategory | null) {
       const eligible = (await repo.listShowcaseCandidates()).filter(isShowcaseEligible);

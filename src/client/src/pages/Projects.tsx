@@ -14,6 +14,7 @@ import { BudgetHistory } from '../components/projects/BudgetHistory';
 import { BudgetPresetForm } from '../components/projects/BudgetPresetForm';
 import { CancelProjectDialog } from '../components/projects/CancelProjectDialog';
 import { CompleteProjectDialog } from '../components/projects/CompleteProjectDialog';
+import { DeleteProjectDialog } from '../components/projects/DeleteProjectDialog';
 import { Input } from '../components/ui';
 
 interface ProjectsProps {
@@ -40,6 +41,10 @@ export const Projects: React.FC<ProjectsProps> = ({
     setProjectToCancel,
     cancelling,
     confirmCancelProject,
+    projectToDelete,
+    setProjectToDelete,
+    deleting,
+    confirmDeleteProject,
   } = useProjectsData();
   const budgets = useProjectBudgets(loadProjects);
   const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>('ALL');
@@ -165,6 +170,7 @@ export const Projects: React.FC<ProjectsProps> = ({
         onCompleteProject={handleRequestCompleteProject}
         onReopenProject={reopenProject}
         onSelectCancel={setProjectToCancel}
+        onSelectDelete={setProjectToDelete}
       />
 
       {/* Modal Crear Proyecto */}
@@ -216,6 +222,7 @@ export const Projects: React.FC<ProjectsProps> = ({
           onEdit={budgets.startEditBudget}
           onSend={budgets.sendBudget}
           onReject={budgets.rejectBudget}
+          onDelete={budgets.deleteBudget}
           onApprove={budgets.approveBudget}
           onUpdateMilestoneDueDate={budgets.updateMilestoneDueDate}
           onUnpayMilestone={budgets.unpayMilestone}
@@ -260,6 +267,14 @@ export const Projects: React.FC<ProjectsProps> = ({
             setProjectToComplete(null);
           }
         }}
+      />
+
+      {/* Modal de Confirmación para Eliminar Proyecto Prospecto */}
+      <DeleteProjectDialog
+        project={projectToDelete}
+        deleting={deleting}
+        onDismiss={() => setProjectToDelete(null)}
+        onConfirm={confirmDeleteProject}
       />
     </div>
   );

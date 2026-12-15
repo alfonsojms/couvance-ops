@@ -93,6 +93,17 @@ export function createProjectsRepository(db: AppDatabase) {
         await updateStmt;
       }
     },
+
+    /** Elimina un proyecto en cascada (hitos, presupuestos, renovaciones, proyecto) de forma atómica. */
+    async deleteProjectCascade(id: string): Promise<void> {
+      const belongsToProject = sql`${milestones.budgetId} IN (SELECT ${budgets.id} FROM ${budgets} WHERE ${budgets.projectId} = ${id})`;
+      await runAtomic(db, [
+        db.delete(milestones).where(belongsToProject),
+        db.delete(budgets).where(eq(budgets.projectId, id)),
+        db.delete(recurringPayments).where(eq(recurringPayments.projectId, id)),
+        db.delete(projects).where(eq(projects.id, id)),
+      ]);
+    },
   };
 }
 

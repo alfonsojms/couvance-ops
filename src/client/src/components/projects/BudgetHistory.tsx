@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Copy, Pencil, RotateCcw, Send, XCircle } from 'lucide-react';
+import { CheckCircle, Copy, Pencil, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
 import type { BudgetWithMilestones } from '../../lib/types';
 import { formatCurrency } from '../../lib/utils';
 import { Button, Badge, BadgeStatus } from '../ui';
@@ -13,6 +13,7 @@ interface BudgetHistoryProps {
   onEdit: (budget: BudgetWithMilestones) => void;
   onSend: (budgetId: string) => void;
   onReject: (budgetId: string) => void;
+  onDelete?: (budgetId: string) => void;
   onApprove: (budgetId: string) => void;
   onUpdateMilestoneDueDate: (milestoneId: string, dueDate: string | null) => void;
   onUnpayMilestone: (milestoneId: string) => void;
@@ -28,6 +29,7 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
   onEdit,
   onSend,
   onReject,
+  onDelete,
   onApprove,
   onUpdateMilestoneDueDate,
   onUnpayMilestone,
@@ -113,64 +115,95 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
                   <span>Copiar resumen</span>
                 </Button>
 
-                {isDecidable ? (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {b.status === 'DRAFT' ? (
-                      <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          touchFriendly
-                          disabled={isBusy}
-                          onClick={() => onEdit(b)}
-                          className="text-xs text-neutral-300 hover:text-amber-400"
-                        >
-                          <Pencil className="w-3.5 h-3.5 mr-1 shrink-0" />
-                          <span>Editar</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          touchFriendly
-                          disabled={isBusy}
-                          onClick={() => onSend(b.id)}
-                          className="text-xs text-neutral-300 hover:text-sky-400"
-                        >
-                          <Send className="w-3.5 h-3.5 mr-1 shrink-0" />
-                          <span>Marcar enviado</span>
-                        </Button>
-                      </>
-                    ) : null}
-
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {b.status === 'REJECTED' && onDelete ? (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       touchFriendly
                       disabled={isBusy}
-                      onClick={() => onReject(b.id)}
+                      onClick={() => onDelete(b.id)}
                       className="text-xs text-neutral-400 hover:text-rose-400"
                     >
-                      <XCircle className="w-3.5 h-3.5 mr-1 shrink-0" />
-                      <span>Rechazar</span>
+                      <Trash2 className="w-3.5 h-3.5 mr-1 shrink-0" />
+                      <span>Eliminar</span>
                     </Button>
+                  ) : null}
 
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      touchFriendly
-                      isLoading={approvingBudgetId === b.id}
-                      onClick={() => onApprove(b.id)}
-                      className="bg-[#BDEF00] hover:bg-[#cbff00] text-neutral-950 font-semibold shadow-[0_0_12px_rgba(189,239,0,0.25)] border-[#BDEF00]/40 justify-center"
-                    >
-                      <CheckCircle className="w-3.5 h-3.5 mr-1 shrink-0" />
-                      <span>Aprobar Presupuesto</span>
-                    </Button>
-                  </div>
-                ) : null}
+                  {isDecidable ? (
+                    <>
+                      {b.status === 'DRAFT' ? (
+                        <>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            touchFriendly
+                            disabled={isBusy}
+                            onClick={() => onEdit(b)}
+                            className="text-xs text-neutral-300 hover:text-amber-400"
+                          >
+                            <Pencil className="w-3.5 h-3.5 mr-1 shrink-0" />
+                            <span>Editar</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            touchFriendly
+                            disabled={isBusy}
+                            onClick={() => onSend(b.id)}
+                            className="text-xs text-neutral-300 hover:text-sky-400"
+                          >
+                            <Send className="w-3.5 h-3.5 mr-1 shrink-0" />
+                            <span>Marcar enviado</span>
+                          </Button>
+                          {onDelete ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              touchFriendly
+                              disabled={isBusy}
+                              onClick={() => onDelete(b.id)}
+                              className="text-xs text-neutral-400 hover:text-rose-400"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 mr-1 shrink-0" />
+                              <span>Eliminar</span>
+                            </Button>
+                          ) : null}
+                        </>
+                      ) : null}
+
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        touchFriendly
+                        disabled={isBusy}
+                        onClick={() => onReject(b.id)}
+                        className="text-xs text-neutral-400 hover:text-rose-400"
+                      >
+                        <XCircle className="w-3.5 h-3.5 mr-1 shrink-0" />
+                        <span>Rechazar</span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        touchFriendly
+                        isLoading={approvingBudgetId === b.id}
+                        onClick={() => onApprove(b.id)}
+                        className="bg-[#BDEF00] hover:bg-[#cbff00] text-neutral-950 font-semibold shadow-[0_0_12px_rgba(189,239,0,0.25)] border-[#BDEF00]/40 justify-center"
+                      >
+                        <CheckCircle className="w-3.5 h-3.5 mr-1 shrink-0" />
+                        <span>Aprobar Presupuesto</span>
+                      </Button>
+                    </>
+                  ) : null}
+                </div>
               </div>
             </div>
           );

@@ -180,6 +180,20 @@ export function useProjectBudgets(onBudgetsChanged: () => void) {
     }
   };
 
+  const deleteBudget = async (budgetId: string) => {
+    try {
+      setActionBudgetId(budgetId);
+      await budgetsApi.remove(budgetId);
+      toast.success('Presupuesto eliminado');
+      if (editingBudgetId === budgetId) resetForm();
+      await reloadBudgets();
+    } catch (err) {
+      toast.error(errorMessage(err, 'Error al eliminar presupuesto'));
+    } finally {
+      setActionBudgetId(null);
+    }
+  };
+
   const updateMilestoneDueDate = async (milestoneId: string, dueDate: string | null) => {
     try {
       setBusyMilestoneId(milestoneId);
@@ -240,6 +254,7 @@ export function useProjectBudgets(onBudgetsChanged: () => void) {
     approveBudget,
     sendBudget,
     rejectBudget,
+    deleteBudget,
     updateMilestoneDueDate,
     unpayMilestone,
     copyBudgetSummary,

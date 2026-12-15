@@ -77,6 +77,7 @@ const cases: [string, () => Promise<unknown>, Method, unknown[]][] = [
     ['/api/projects/p-1', { status: 'CANCELLED' }],
   ],
   ['projectsApi.renew', () => projectsApi.renew('p-1'), 'post', ['/api/projects/p-1/renew']],
+  ['projectsApi.remove', () => projectsApi.remove('p-1'), 'del', ['/api/projects/p-1']],
 
   ['budgetsApi.listByProject', () => budgetsApi.listByProject('p-1'), 'get', ['/api/projects/p-1/budgets']],
   [
@@ -90,6 +91,7 @@ const cases: [string, () => Promise<unknown>, Method, unknown[]][] = [
   ['budgetsApi.update', () => budgetsApi.update('b-1', budgetInput), 'put', ['/api/budgets/b-1', budgetInput]],
   ['budgetsApi.send', () => budgetsApi.send('b-1'), 'post', ['/api/budgets/b-1/send']],
   ['budgetsApi.reject', () => budgetsApi.reject('b-1'), 'post', ['/api/budgets/b-1/reject']],
+  ['budgetsApi.remove', () => budgetsApi.remove('b-1'), 'del', ['/api/budgets/b-1']],
   ['milestonesApi.pay', () => milestonesApi.pay('m-1'), 'patch', ['/api/milestones/m-1/pay']],
   ['milestonesApi.unpay', () => milestonesApi.unpay('m-1'), 'patch', ['/api/milestones/m-1/unpay']],
   [
@@ -104,6 +106,7 @@ const cases: [string, () => Promise<unknown>, Method, unknown[]][] = [
   ['financeApi.history', () => financeApi.history(), 'get', ['/api/finance/history']],
 
   ['showcaseApi.list', () => showcaseApi.list(), 'get', ['/api/showcase']],
+  ['backupApi.importData', () => backupApi.importData({ data: {} }), 'post', ['/api/backup/import', { data: {} }]],
 
   ['authApi.status', () => authApi.status(), 'get', ['/api/auth/status']],
   ['authApi.unlock', () => authApi.unlock('12345678'), 'post', ['/api/auth/unlock', { pin: '12345678' }]],

@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { getDb } from '../../db';
+import { parseBody } from '../../shared/http';
 import { createBackupRepository } from './repository';
+import { backupImportSchema } from './schemas';
 import { createBackupService } from './service';
 
 const backupRoutes = new Hono();
@@ -12,6 +14,12 @@ backupRoutes.get('/export', async (c) => {
   return c.body(JSON.stringify(backup, null, 2), 200, {
     'Content-Type': 'application/json',
   });
+});
+
+// POST /api/backup/import — Restauración atómica de datos de negocio (nunca toca AUTH_CONFIG)
+backupRoutes.post('/import', async (c) => {
+  const input = await parseBody(c, backupImportSchema);
+  return c.json(await createBackupService(createBackupRepository(getDb(c))).importBackup(input));
 });
 
 export default backupRoutes;

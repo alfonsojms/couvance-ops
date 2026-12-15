@@ -5,6 +5,7 @@ import type {
   BudgetDecisionResult,
   BudgetWithMilestones,
   Milestone,
+  OkMessage,
   PayAllResult,
 } from '../types';
 
@@ -16,6 +17,7 @@ export const budgetsApi = {
   send: (id: string) => api.post<BudgetDecisionResult>(`/api/budgets/${id}/send`),
   approve: (id: string) => api.post<BudgetApproveResult>(`/api/budgets/${id}/approve`),
   reject: (id: string) => api.post<BudgetDecisionResult>(`/api/budgets/${id}/reject`),
+  remove: (id: string) => api.del<OkMessage>(`/api/budgets/${id}`),
   payAll: (id: string) => api.post<PayAllResult>(`/api/budgets/${id}/pay-all`),
 };
 

@@ -3,6 +3,7 @@ import { conflict, invalid, notFound } from '../../shared/errors';
 import {
   calculateMilestonesAmounts,
   canDecideBudget,
+  canDeleteBudget,
   canEditBudget,
   canSendBudget,
   canUnpayMilestone,
@@ -140,6 +141,15 @@ export function createBudgetsService(repo: BudgetsRepository, clock: ServiceCloc
 
       await repo.reject(id, clock.now());
       return requireBudget(id);
+    },
+
+    /** Elimina un presupuesto en estado DRAFT o REJECTED junto con sus hitos. */
+    async deleteBudget(id: string): Promise<void> {
+      const budget = await requireBudget(id);
+      if (!canDeleteBudget(budget.status)) {
+        throw conflict('Solo se pueden eliminar presupuestos en estado DRAFT o REJECTED.');
+      }
+      await repo.deleteBudgetWithMilestones(id);
     },
 
     /** S8: cobra un hito PENDING; un hito ya PAID se devuelve intacto (idempotente). */

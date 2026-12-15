@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { SecurityTabs } from './security/SecurityTabs';
 import { ChangePinForm } from './security/ChangePinForm';
 import { SecurityQuestionsForm } from './security/SecurityQuestionsForm';
+import { BackupRestoreForm } from './security/BackupRestoreForm';
 
 interface SecuritySettingsModalProps {
   isOpen: boolean;
@@ -38,6 +39,8 @@ export const SecuritySettingsModal: React.FC<SecuritySettingsModalProps> = ({ is
         {activeTab === 'questions' ? (
           <SecurityQuestionsForm form={questionsForm} loading={loading} onCancel={onClose} />
         ) : null}
+
+        {activeTab === 'backup' ? <BackupRestoreForm onCancel={onClose} /> : null}
       </DialogContent>
     </Dialog>
   );
