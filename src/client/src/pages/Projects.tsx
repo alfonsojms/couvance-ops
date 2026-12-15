@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProjectListItem as ProjectItem } from '../lib/types';
 import { useProjectsData } from '../hooks/useProjectsData';
@@ -12,8 +13,22 @@ import { BudgetsDialog } from '../components/projects/BudgetsDialog';
 import { BudgetHistory } from '../components/projects/BudgetHistory';
 import { BudgetPresetForm } from '../components/projects/BudgetPresetForm';
 import { CancelProjectDialog } from '../components/projects/CancelProjectDialog';
+import { CompleteProjectDialog } from '../components/projects/CompleteProjectDialog';
+import { Input } from '../components/ui';
 
-export const Projects: React.FC = () => {
+interface ProjectsProps {
+  clientFilter?: { id: string; name: string } | null;
+  onClearClientFilter?: () => void;
+  targetProject?: { projectId: string; openBudgets?: boolean } | null;
+  onClearTargetProject?: () => void;
+}
+
+export const Projects: React.FC<ProjectsProps> = ({
+  clientFilter = null,
+  onClearClientFilter,
+  targetProject = null,
+  onClearTargetProject,
+}) => {
   const {
     projects,
     clients,
@@ -27,16 +42,52 @@ export const Projects: React.FC = () => {
   } = useProjectsData();
   const budgets = useProjectBudgets(loadProjects);
   const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>('ALL');
+  const [search, setSearch] = useState('');
+  const [projectToComplete, setProjectToComplete] = useState<ProjectItem | null>(null);
 
   // Modales de creación y edición de proyecto
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
   const [emptyStateClientModalOpen, setEmptyStateClientModalOpen] = useState(false);
 
+  useEffect(() => {
+    if (!targetProject || loading || projects.length === 0) return;
+    const match = projects.find((p) => p.id === targetProject.projectId);
+    queueMicrotask(() => {
+      if (match) {
+        setStatusFilter('ALL');
+        if (targetProject.openBudgets) {
+          budgets.openBudgets(match);
+        } else {
+          setEditingProject(match);
+        }
+      }
+      onClearTargetProject?.();
+    });
+  }, [targetProject, loading, projects, budgets, onClearTargetProject]);
+
   const filteredProjects = useMemo(() => {
-    if (statusFilter === 'ALL') return projects;
-    return projects.filter((p) => p.status === statusFilter);
-  }, [projects, statusFilter]);
+    const q = search.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
+      if (clientFilter && p.clientId !== clientFilter.id) return false;
+      if (q) {
+        const matchesTitle = p.title.toLowerCase().includes(q);
+        const matchesClient = p.client?.name?.toLowerCase().includes(q) ?? false;
+        if (!matchesTitle && !matchesClient) return false;
+      }
+      return true;
+    });
+  }, [projects, statusFilter, clientFilter, search]);
+
+  const handleRequestCompleteProject = (projectId: string) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (target && (target.status === 'PROSPECT' || target.totalPending > 0)) {
+      setProjectToComplete(target);
+      return;
+    }
+    completeProject(projectId);
+  };
 
   const handleOpenCreateProject = () => {
     if (clients.length === 0) {
@@ -62,17 +113,55 @@ export const Projects: React.FC = () => {
       {/* Cabecera y Acciones Rápidas */}
       <ProjectsHeader loading={loading} onRefresh={loadProjects} onCreateProject={handleOpenCreateProject} />
 
-      {/* Barra de Filtros por Estado */}
-      <ProjectStatusFilters value={statusFilter} onChange={setStatusFilter} />
+      {/* Barra de Filtros por Estado y Buscador */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <ProjectStatusFilters value={statusFilter} onChange={setStatusFilter} />
+
+        <div className="flex items-center gap-2 flex-wrap">
+          {clientFilter ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-[#004BFF]/15 text-neutral-100 border border-[#004BFF]/40">
+              <span>Cliente: {clientFilter.name}</span>
+              <button
+                type="button"
+                onClick={onClearClientFilter}
+                aria-label="Quitar filtro de cliente"
+                className="text-neutral-400 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          ) : null}
+
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Input
+              type="text"
+              placeholder="Buscar por proyecto o cliente..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8 text-xs h-8 bg-neutral-900/80 border-neutral-800 focus:border-neutral-700"
+            />
+            {search ? (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-neutral-500 hover:text-neutral-300 font-mono"
+              >
+                ✕
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
 
       {/* Listado de Proyectos */}
       <ProjectList
         projects={filteredProjects}
         loading={loading}
-        isFiltered={statusFilter !== 'ALL'}
+        isFiltered={statusFilter !== 'ALL' || Boolean(clientFilter) || Boolean(search.trim())}
         onOpenBudgets={budgets.openBudgets}
         onEditProject={setEditingProject}
-        onCompleteProject={completeProject}
+        onCompleteProject={handleRequestCompleteProject}
         onSelectCancel={setProjectToCancel}
       />
 
@@ -142,6 +231,18 @@ export const Projects: React.FC = () => {
         cancelling={cancelling}
         onDismiss={() => setProjectToCancel(null)}
         onConfirm={confirmCancelProject}
+      />
+
+      {/* Modal de Confirmación para Completar Proyecto */}
+      <CompleteProjectDialog
+        project={projectToComplete}
+        onDismiss={() => setProjectToComplete(null)}
+        onConfirm={() => {
+          if (projectToComplete) {
+            completeProject(projectToComplete.id);
+            setProjectToComplete(null);
+          }
+        }}
       />
     </div>
   );

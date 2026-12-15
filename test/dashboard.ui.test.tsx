@@ -105,6 +105,7 @@ describe('UI Testing — Dashboard Radar & Collection History (Historial de Cobr
     expect(screen.getByText('Total en la Calle (Pendiente)')).toBeInTheDocument();
     expect(screen.getByText('Total Cobrado (Histórico)')).toBeInTheDocument();
     expect(screen.getByText('Proyectos en Progreso')).toBeInTheDocument();
+    expect(screen.getByText('Recurrentes Activos')).toBeInTheDocument();
 
     // Verificamos hito pendiente en la vista inicial
     expect(screen.getByText('Hitos Pendientes de Cobro (1)')).toBeInTheDocument();
@@ -209,6 +210,36 @@ describe('UI Testing — Dashboard Radar & Collection History (Historial de Cobr
     await waitFor(() => {
       expect(screen.getByText('Landing de Lanzamiento')).toBeInTheDocument();
       expect(screen.getByText('App Inmobiliaria')).toBeInTheDocument();
+    });
+  });
+
+  it('TC-DASH-06: Buscador en pendientes filtra y el botón Cobrado requiere confirmación en 2 pasos', async () => {
+    vi.mocked(api.patch).mockResolvedValue({ ok: true });
+    render(<Dashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText('E-commerce B2B')).toBeInTheDocument();
+    });
+
+    // Búsqueda en pendientes
+    const searchInput = screen.getByPlaceholderText(/Buscar por cliente o proyecto/i);
+    fireEvent.change(searchInput, { target: { value: 'Inexistente' } });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Sin resultados para "Inexistente"/i)).toBeInTheDocument();
+    });
+
+    fireEvent.change(searchInput, { target: { value: '' } });
+
+    // Confirmación en 2 pasos para "Cobrado"
+    const payBtn = screen.getByRole('button', { name: /Cobrado/i });
+    fireEvent.click(payBtn);
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /¿Confirmar\?/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /¿Confirmar\?/i }));
+    await waitFor(() => {
+      expect(api.patch).toHaveBeenCalledWith('/api/milestones/m-pending-1/pay');
     });
   });
 });

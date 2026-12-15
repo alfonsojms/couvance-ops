@@ -58,6 +58,9 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  const [projectsClientFilter, setProjectsClientFilter] = useState<{ id: string; name: string } | null>(null);
+  const [projectsTarget, setProjectsTarget] = useState<{ projectId: string; openBudgets?: boolean } | null>(null);
+
   const handleTabChange = useCallback((tab: NavTab) => {
     setCurrentTab(tab);
     if (typeof window !== 'undefined') {
@@ -67,6 +70,27 @@ export const App: React.FC = () => {
       }
     }
   }, []);
+
+  const handleOpenClientProjects = useCallback(
+    (client: { id: string; name: string }) => {
+      setProjectsClientFilter(client);
+      setProjectsTarget(null);
+      handleTabChange('projects');
+    },
+    [handleTabChange],
+  );
+
+  const handleOpenProject = useCallback(
+    (projectId: string, openBudgets = false) => {
+      setProjectsClientFilter(null);
+      setProjectsTarget({ projectId, openBudgets });
+      handleTabChange('projects');
+    },
+    [handleTabChange],
+  );
+
+  const handleClearClientFilter = useCallback(() => setProjectsClientFilter(null), []);
+  const handleClearTargetProject = useCallback(() => setProjectsTarget(null), []);
 
   const handleGoToUnlock = useCallback(() => {
     setCurrentTab('dashboard');
@@ -116,27 +140,23 @@ export const App: React.FC = () => {
       {/* Main Container: pb-20 on mobile allows room for the bottom navigation bar */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-6 pb-24 sm:pb-8">
         <Suspense fallback={<PageFallback />}>
-          {currentTab === 'dashboard' ? (
+          {currentTab === 'dashboard' || currentTab === 'history' ? (
             <Dashboard
-              key="dashboard-radar"
-              initialSubTab="pending"
-              onSubTabChange={(subTab) => {
-                if (subTab === 'history') handleTabChange('history');
-              }}
+              initialSubTab={currentTab === 'history' ? 'history' : 'pending'}
+              onSubTabChange={(subTab) => handleTabChange(subTab === 'history' ? 'history' : 'dashboard')}
+              onOpenProject={handleOpenProject}
             />
           ) : null}
-          {currentTab === 'history' ? (
-            <Dashboard
-              key="dashboard-history"
-              initialSubTab="history"
-              onSubTabChange={(subTab) => {
-                if (subTab === 'pending') handleTabChange('dashboard');
-              }}
+          {currentTab === 'projects' ? (
+            <Projects
+              clientFilter={projectsClientFilter}
+              onClearClientFilter={handleClearClientFilter}
+              targetProject={projectsTarget}
+              onClearTargetProject={handleClearTargetProject}
             />
           ) : null}
-          {currentTab === 'projects' ? <Projects /> : null}
           {currentTab === 'showcase' ? <Showcase /> : null}
-          {currentTab === 'clients' ? <Clients /> : null}
+          {currentTab === 'clients' ? <Clients onViewClientProjects={handleOpenClientProjects} /> : null}
           {currentTab === '404' ? (
             <NotFound
               onNavigate={handleTabChange}

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { PaidMilestone } from '../lib/types';
 import { useDashboardData } from '../hooks/useDashboardData';
-import { useDashboardHistorySearch, useDashboardSubTab } from '../hooks/useDashboardView';
+import { useDashboardHistorySearch, useDashboardPendingSearch, useDashboardSubTab } from '../hooks/useDashboardView';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { MetricsRow } from '../components/dashboard/MetricsRow';
 import { SubTabBar } from '../components/dashboard/SubTabBar';
@@ -14,12 +14,15 @@ export type PaidMilestoneDTO = PaidMilestone;
 export interface DashboardProps {
   initialSubTab?: 'pending' | 'history';
   onSubTabChange?: (tab: 'pending' | 'history') => void;
+  onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
 
 // Contenedor del Radar: conecta los hooks de datos y de vista con los componentes presentacionales.
-export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending', onSubTabChange }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending', onSubTabChange, onOpenProject }) => {
   const { activeSubTab, switchSubTab } = useDashboardSubTab(initialSubTab, onSubTabChange);
   const data = useDashboardData();
+  const { pendingSearch, setPendingSearch, filteredPendingMilestones, filteredRecurringAlerts } =
+    useDashboardPendingSearch(data.pendingMilestones, data.recurringAlerts);
   const { historySearch, setHistorySearch, filteredPaidMilestones, filteredTotalCollected } = useDashboardHistorySearch(
     data.paidMilestones,
   );
@@ -33,20 +36,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ initialSubTab = 'pending',
       <SubTabBar
         activeSubTab={activeSubTab}
         pendingCount={data.pendingMilestones.length}
+        recurringCount={data.recurringAlerts.length}
         paidCount={data.paidMilestones.length}
         onSwitchSubTab={switchSubTab}
+        pendingSearch={pendingSearch}
+        onPendingSearchChange={setPendingSearch}
         historySearch={historySearch}
         onHistorySearchChange={setHistorySearch}
       />
 
       {activeSubTab === 'pending' ? (
         <PendingView
-          recurringAlerts={data.recurringAlerts}
-          pendingMilestones={data.pendingMilestones}
+          recurringAlerts={filteredRecurringAlerts}
+          pendingMilestones={filteredPendingMilestones}
+          pendingSearch={pendingSearch}
           processingId={data.processingId}
           onRenew={data.renewProject}
           onPay={data.payMilestone}
           onOpenPayAll={data.openPayAll}
+          onOpenProject={onOpenProject}
         />
       ) : null}
 

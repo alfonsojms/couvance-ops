@@ -1,6 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { PaidMilestone } from '../lib/types';
-import { filterPaidMilestones, sumAmounts, type DashboardSubTab } from '../components/dashboard/helpers';
+import type { PaidMilestone, PendingMilestone, RecurringAlert } from '../lib/types';
+import {
+  filterPaidMilestones,
+  filterPendingMilestones,
+  filterRecurringAlerts,
+  sumAmounts,
+  type DashboardSubTab,
+} from '../components/dashboard/helpers';
 import { useChanged } from './useChanged';
 
 // Pestaña activa del Radar, sincronizada con la prop inicial y notificada al padre.
@@ -35,4 +41,21 @@ export function useDashboardHistorySearch(paidMilestones: PaidMilestone[]) {
   const filteredTotalCollected = useMemo(() => sumAmounts(filteredPaidMilestones), [filteredPaidMilestones]);
 
   return { historySearch, setHistorySearch, filteredPaidMilestones, filteredTotalCollected };
+}
+
+// Búsqueda del radar pendiente (hitos pendientes y alertas recurrentes).
+export function useDashboardPendingSearch(pendingMilestones: PendingMilestone[], recurringAlerts: RecurringAlert[]) {
+  const [pendingSearch, setPendingSearch] = useState('');
+
+  const filteredPendingMilestones = useMemo(
+    () => filterPendingMilestones(pendingMilestones, pendingSearch),
+    [pendingMilestones, pendingSearch],
+  );
+
+  const filteredRecurringAlerts = useMemo(
+    () => filterRecurringAlerts(recurringAlerts, pendingSearch),
+    [recurringAlerts, pendingSearch],
+  );
+
+  return { pendingSearch, setPendingSearch, filteredPendingMilestones, filteredRecurringAlerts };
 }

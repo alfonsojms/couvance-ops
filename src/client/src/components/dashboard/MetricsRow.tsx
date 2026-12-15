@@ -1,4 +1,4 @@
-import { Clock, DollarSign, TrendingUp } from 'lucide-react';
+import { Clock, DollarSign, RefreshCw, TrendingUp } from 'lucide-react';
 import type { FinancialMetrics } from '../../lib/types';
 import { cn, formatCurrency } from '../../lib/utils';
 import { MetricCard } from '../ui';
@@ -13,7 +13,7 @@ interface MetricsRowProps {
 // Métricas Principales: Jerarquía de Tesorería interactiva
 export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRowProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <button
         type="button"
         aria-label="Ver hitos pendientes en la calle"
@@ -72,6 +72,18 @@ export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRow
         subtitle={`de ${metrics?.totalProjectsCount ?? 0} proyectos registrados`}
         icon={<TrendingUp className="w-5 h-5 text-[#004BFF]" />}
         className="border-[#004BFF]/25 bg-[#004BFF]/5 ring-1 ring-[#004BFF]/15"
+      />
+
+      <MetricCard
+        title="Recurrentes Activos"
+        value={
+          <span className="text-2xl xs:text-3xl sm:text-4xl text-emerald-400 font-extrabold tracking-tight">
+            {metrics?.activeRecurringCount ?? 0}
+          </span>
+        }
+        subtitle={`${formatCurrency(metrics?.monthlyRecurring || 0)}/mes · ${formatCurrency(metrics?.annuallyRecurring || 0)}/año`}
+        icon={<RefreshCw className="w-5 h-5 text-emerald-400" />}
+        className="border-emerald-500/25 bg-emerald-500/5 ring-1 ring-emerald-500/15"
       />
     </div>
   );

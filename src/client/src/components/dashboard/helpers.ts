@@ -1,5 +1,5 @@
 // Reglas puras del Radar: sin React ni red, para poder probarlas aisladas.
-import type { PaidMilestone, PendingMilestone } from '../../lib/types';
+import type { PaidMilestone, PendingMilestone, RecurringAlert } from '../../lib/types';
 import { formatDate } from '../../lib/utils';
 
 export type DashboardSubTab = 'pending' | 'history';
@@ -101,6 +101,25 @@ export function filterPaidMilestones(paid: PaidMilestone[], search: string): Pai
       m.projectTitle.toLowerCase().includes(q) ||
       m.milestoneTitle.toLowerCase().includes(q) ||
       m.projectCategory.toLowerCase().includes(q),
+  );
+}
+
+export function filterPendingMilestones(pending: PendingMilestone[], search: string): PendingMilestone[] {
+  if (!search.trim()) return pending;
+  const q = search.toLowerCase().trim();
+  return pending.filter(
+    (m) =>
+      m.clientName.toLowerCase().includes(q) ||
+      m.projectTitle.toLowerCase().includes(q) ||
+      m.milestoneTitle.toLowerCase().includes(q),
+  );
+}
+
+export function filterRecurringAlerts(alerts: RecurringAlert[], search: string): RecurringAlert[] {
+  if (!search.trim()) return alerts;
+  const q = search.toLowerCase().trim();
+  return alerts.filter(
+    (a) => a.clientName.toLowerCase().includes(q) || a.projectTitle.toLowerCase().includes(q),
   );
 }
 

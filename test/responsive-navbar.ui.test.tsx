@@ -26,12 +26,11 @@ describe('UI & Responsive Testing - Navbar & Mobile Navigation', () => {
     expect(mainNav).toBeInTheDocument();
     expect(mobileNav).toBeInTheDocument();
 
-    // 3. Verificamos que contengan los accesos: Radar, Cobros, Proyectos, Showcase, Clientes
+    // 3. Verificamos que contengan los 4 accesos: Radar, Proyectos, Showcase, Clientes
     const radarButtons = screen.getAllByRole('button', { name: /Radar/i });
     expect(radarButtons.length).toBeGreaterThanOrEqual(2); // desktop + mobile
 
-    const cobrosButtons = screen.getAllByRole('button', { name: /Cobros/i });
-    expect(cobrosButtons.length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole('button', { name: /Cobros/i })).not.toBeInTheDocument();
 
     const projectsButtons = screen.getAllByRole('button', { name: /Proyectos/i });
     expect(projectsButtons.length).toBeGreaterThanOrEqual(2);
@@ -44,11 +43,11 @@ describe('UI & Responsive Testing - Navbar & Mobile Navigation', () => {
   });
 
   it('TC-RESP-02: Debe llamar a onTabChange al seleccionar un ítem en móvil o desktop', () => {
-    render(<Navbar currentTab="dashboard" onTabChange={mockOnTabChange} onLock={mockOnLock} />);
+    render(<Navbar currentTab="history" onTabChange={mockOnTabChange} onLock={mockOnLock} />);
 
-    const cobrosBtn = screen.getAllByRole('button', { name: /Cobros/i })[1];
-    fireEvent.click(cobrosBtn);
-    expect(mockOnTabChange).toHaveBeenCalledWith('history');
+    // Radar sigue activo cuando currentTab es history
+    const radarBtn = screen.getAllByRole('button', { name: /Radar/i })[0];
+    expect(radarBtn).toHaveAttribute('aria-current', 'page');
 
     const proyectosBtn = screen.getAllByRole('button', { name: /Proyectos/i })[1];
     fireEvent.click(proyectosBtn);

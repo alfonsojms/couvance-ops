@@ -9,10 +9,11 @@ interface ClientCardProps {
   c: ClientWithTotals;
   onOpenEdit: (client: ClientWithTotals) => void;
   onOpenDelete: (client: ClientWithTotals) => void;
+  onViewProjects?: (client: { id: string; name: string }) => void;
 }
 
 // Vercel React Best Practice: Memoized card component to avoid full directory re-renders
-export const ClientCard = memo<ClientCardProps>(({ c, onOpenEdit, onOpenDelete }) => {
+export const ClientCard = memo<ClientCardProps>(({ c, onOpenEdit, onOpenDelete, onViewProjects }) => {
   const contactMsg = `Hola ${c.name}, te escribimos de Couvance. ¿Cómo estás?`;
 
   return (
@@ -80,10 +81,25 @@ export const ClientCard = memo<ClientCardProps>(({ c, onOpenEdit, onOpenDelete }
         </div>
 
         {/* Métricas del Cliente */}
-        <CardPanel className="grid grid-cols-2 gap-2">
+        <CardPanel className="grid grid-cols-3 gap-2">
           <div>
             <span className="text-neutral-500 text-[10px] block">Proyectos</span>
-            <span className="text-neutral-200 font-semibold">{c.projectsCount}</span>
+            {c.projectsCount > 0 && onViewProjects ? (
+              <button
+                type="button"
+                onClick={() => onViewProjects({ id: c.id, name: c.name })}
+                title={`Ver proyectos de ${c.name}`}
+                className="text-neutral-200 hover:text-[#004BFF] font-semibold underline decoration-neutral-700 underline-offset-2 transition-colors"
+              >
+                {c.projectsCount}
+              </button>
+            ) : (
+              <span className="text-neutral-200 font-semibold">{c.projectsCount}</span>
+            )}
+          </div>
+          <div>
+            <span className="text-neutral-500 text-[10px] block">Cobrado</span>
+            <span className="text-[#BDEF00] font-semibold">{formatCurrency(c.totalPaid)}</span>
           </div>
           <div>
             <span className="text-neutral-500 text-[10px] block">Pendiente</span>

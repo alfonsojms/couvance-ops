@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Search } from 'lucide-react';
 import type { PendingMilestone, RecurringAlert } from '../../lib/types';
 import { Card } from '../ui';
 import { PendingMilestoneCard } from './PendingMilestoneCard';
@@ -7,21 +7,38 @@ import { RecurringAlertCard } from './RecurringAlertCard';
 interface PendingViewProps {
   recurringAlerts: RecurringAlert[];
   pendingMilestones: PendingMilestone[];
+  pendingSearch?: string;
   processingId: string | null;
   onRenew: (projectId: string) => void;
   onPay: (id: string) => void;
   onOpenPayAll: (m: PendingMilestone) => void;
+  onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
 
 // Vista 1: Pendientes (En la calle)
 export function PendingView({
   recurringAlerts,
   pendingMilestones,
+  pendingSearch = '',
   processingId,
   onRenew,
   onPay,
   onOpenPayAll,
+  onOpenProject,
 }: PendingViewProps) {
+  const hasSearch = Boolean(pendingSearch.trim());
+  const noSearchResults = hasSearch && recurringAlerts.length === 0 && pendingMilestones.length === 0;
+
+  if (noSearchResults) {
+    return (
+      <Card className="p-8 text-center bg-neutral-900/30 border-neutral-800/80">
+        <Search className="w-7 h-7 text-neutral-500 mx-auto mb-2" />
+        <p className="text-sm text-neutral-300 font-medium">Sin resultados para "{pendingSearch.trim()}"</p>
+        <p className="text-xs text-neutral-500 mt-1">Prueba con otro cliente, proyecto o hito.</p>
+      </Card>
+    );
+  }
+
   return (
     <>
       {/* Alertas Preventivas de Renovación Recurrente a 30 Días */}
@@ -36,7 +53,13 @@ export function PendingView({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {recurringAlerts.map((rec) => (
-              <RecurringAlertCard key={rec.projectId} rec={rec} processingId={processingId} onRenew={onRenew} />
+              <RecurringAlertCard
+                key={rec.projectId}
+                rec={rec}
+                processingId={processingId}
+                onRenew={onRenew}
+                onOpenProject={onOpenProject}
+              />
             ))}
           </div>
         </div>
@@ -69,6 +92,7 @@ export function PendingView({
                 processingId={processingId}
                 onPay={onPay}
                 onOpenPayAll={onOpenPayAll}
+                onOpenProject={onOpenProject}
               />
             ))}
           </div>

@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
-import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil } from 'lucide-react';
+import { ExternalLink, Github, FolderArchive, CheckCircle, XCircle, FileText, Pencil, RefreshCw } from 'lucide-react';
 import type { ProjectListItem } from '../../lib/types';
-import { formatCurrency } from '../../lib/utils';
+import { formatCurrency, formatDate } from '../../lib/utils';
 import { Button, Badge, BadgeStatus, Card, CardPanel } from '../ui';
 
 interface ProjectLinkProps {
@@ -82,6 +82,20 @@ export const ProjectCardItem = memo<ProjectCardProps>(
               <span>Pendiente:</span>
               <span className="text-amber-400 font-semibold">{formatCurrency(p.totalPending)}</span>
             </div>
+            {p.hasRecurring === 1 ? (
+              <div className="flex items-center justify-between text-emerald-400/90 pt-1 border-t border-neutral-800/80 text-[11px]">
+                <span className="inline-flex items-center gap-1">
+                  <RefreshCw className="w-3 h-3 shrink-0" />
+                  <span>
+                    {formatCurrency(p.recurringAmount || 0, p.recurringCurrency)} /{' '}
+                    {p.recurringPeriod === 'MONTHLY' ? 'mes' : 'año'}
+                  </span>
+                </span>
+                {p.recurringRenewalDate ? (
+                  <span className="text-neutral-400 font-mono">{formatDate(p.recurringRenewalDate)}</span>
+                ) : null}
+              </div>
+            ) : null}
           </CardPanel>
 
           {/* Trilogía de Enlaces Operativos con touch targets */}

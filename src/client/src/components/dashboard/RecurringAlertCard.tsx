@@ -9,10 +9,11 @@ interface RecurringAlertCardProps {
   rec: RecurringAlert;
   processingId: string | null;
   onRenew: (projectId: string) => void;
+  onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
 
 // Vercel React Best Practice: Memoized subcomponent to avoid cascading re-renders
-export const RecurringAlertCard = memo<RecurringAlertCardProps>(({ rec, processingId, onRenew }) => {
+export const RecurringAlertCard = memo<RecurringAlertCardProps>(({ rec, processingId, onRenew, onOpenProject }) => {
   const renewalPeriodLabel = rec.recurringPeriod === 'MONTHLY' ? 'mes' : 'año';
   const renewalMsg = `Hola ${rec.clientName}, te escribimos de Couvance para avisarte que tu servicio de hosting y mantenimiento de ${rec.projectTitle} está próximo a renovar por ${formatCurrency(rec.recurringAmount || 0, rec.recurringCurrency)} (${rec.recurringPeriod === 'MONTHLY' ? 'mensual' : 'anual'}). ¡Avisanos cuando puedas para coordinar!`;
   const isRenewing = processingId === `renew-${rec.projectId}`;
@@ -25,7 +26,18 @@ export const RecurringAlertCard = memo<RecurringAlertCardProps>(({ rec, processi
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <span className="text-xs font-semibold text-neutral-200 block truncate">{rec.projectTitle}</span>
+          {onOpenProject ? (
+            <button
+              type="button"
+              onClick={() => onOpenProject(rec.projectId, false)}
+              title="Abrir proyecto"
+              className="text-xs font-semibold text-neutral-200 hover:text-amber-400 transition-colors block truncate text-left"
+            >
+              {rec.projectTitle}
+            </button>
+          ) : (
+            <span className="text-xs font-semibold text-neutral-200 block truncate">{rec.projectTitle}</span>
+          )}
           <span className="text-xs text-neutral-400 block truncate">{rec.clientName}</span>
         </div>
 

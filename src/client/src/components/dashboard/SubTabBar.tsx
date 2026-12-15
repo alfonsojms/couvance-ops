@@ -6,21 +6,31 @@ import type { DashboardSubTab } from './helpers';
 interface SubTabBarProps {
   activeSubTab: DashboardSubTab;
   pendingCount: number;
+  recurringCount?: number;
   paidCount: number;
   onSwitchSubTab: (tab: DashboardSubTab) => void;
+  pendingSearch?: string;
+  onPendingSearchChange?: (value: string) => void;
   historySearch: string;
   onHistorySearchChange: (value: string) => void;
 }
 
-// Subtab Switcher: En la calle vs Historial de Cobros (con buscador del historial)
+// Subtab Switcher: En la calle vs Historial de Cobros (con buscador en ambas vistas)
 export function SubTabBar({
   activeSubTab,
   pendingCount,
+  recurringCount = 0,
   paidCount,
   onSwitchSubTab,
+  pendingSearch = '',
+  onPendingSearchChange,
   historySearch,
   onHistorySearchChange,
 }: SubTabBarProps) {
+  const showPendingSearch = activeSubTab === 'pending' && Boolean(onPendingSearchChange) && (pendingCount > 0 || recurringCount > 0);
+  const showHistorySearch = activeSubTab === 'history' && paidCount > 0;
+  const activeSearchValue = activeSubTab === 'pending' ? pendingSearch : historySearch;
+  const handleSearchChange = activeSubTab === 'pending' ? onPendingSearchChange : onHistorySearchChange;
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-3">
       <div
@@ -63,27 +73,27 @@ export function SubTabBar({
         </button>
       </div>
 
-      {activeSubTab === 'history' && paidCount > 0 && (
+      {(showPendingSearch || showHistorySearch) && handleSearchChange ? (
         <div className="relative w-full sm:w-72">
           <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <Input
             type="text"
             placeholder="Buscar por cliente o proyecto..."
-            value={historySearch}
-            onChange={(e) => onHistorySearchChange(e.target.value)}
+            value={activeSearchValue}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-8 text-xs h-8 bg-neutral-900/80 border-neutral-800 focus:border-neutral-700"
           />
-          {historySearch ? (
+          {activeSearchValue ? (
             <button
               type="button"
-              onClick={() => onHistorySearchChange('')}
+              onClick={() => handleSearchChange('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-neutral-500 hover:text-neutral-300 font-mono"
             >
               ✕
             </button>
           ) : null}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

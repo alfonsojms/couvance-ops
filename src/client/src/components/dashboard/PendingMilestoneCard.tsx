@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Calendar, Check, Zap } from 'lucide-react';
 import type { PendingMilestone } from '../../lib/types';
 import { formatCurrency } from '../../lib/utils';
@@ -11,11 +11,33 @@ interface PendingMilestoneCardProps {
   processingId: string | null;
   onPay: (id: string) => void;
   onOpenPayAll: (m: PendingMilestone) => void;
+  onOpenProject?: (projectId: string, openBudgets?: boolean) => void;
 }
 
 // Vercel React Best Practice: Memoized subcomponent to isolate pending milestone updates
-export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(({ m, processingId, onPay, onOpenPayAll }) => {
-  const urgency = getMilestoneUrgency(m.dueDate);
+export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(
+  ({ m, processingId, onPay, onOpenPayAll, onOpenProject }) => {
+    const [confirmingPay, setConfirmingPay] = useState(false);
+    const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+      return () => {
+        if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+      };
+    }, []);
+
+    const handlePayClick = () => {
+      if (!confirmingPay) {
+        setConfirmingPay(true);
+        confirmTimerRef.current = setTimeout(() => setConfirmingPay(false), 4000);
+        return;
+      }
+      if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
+      setConfirmingPay(false);
+      onPay(m.id);
+    };
+
+    const urgency = getMilestoneUrgency(m.dueDate);
   const waMessage = `Hola ${m.clientName}, te escribimos de Couvance para recordarte sobre el hito "${m.milestoneTitle}" correspondiente al proyecto ${m.projectTitle} por un total de ${formatCurrency(m.amount, m.currency)}. ¡Quedamos atentos a tu comprobante!`;
   const isPaying = processingId === m.id;
   const isBudgetBusy = processingId?.startsWith('budget-') || false;
@@ -27,7 +49,18 @@ export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(({ m, proces
       {/* Info Proyecto y Cliente */}
       <div className="space-y-1.5 min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-sm text-neutral-100 truncate">{m.projectTitle}</span>
+          {onOpenProject ? (
+            <button
+              type="button"
+              onClick={() => onOpenProject(m.projectId, true)}
+              title="Abrir cotizaciones del proyecto"
+              className="font-semibold text-sm text-neutral-100 hover:text-[#BDEF00] transition-colors truncate text-left"
+            >
+              {m.projectTitle}
+            </button>
+          ) : (
+            <span className="font-semibold text-sm text-neutral-100 truncate">{m.projectTitle}</span>
+          )}
           <Badge variant="neutral">{m.percentage}%</Badge>
           <Badge variant={urgency.variant} showDot={urgency.variant !== 'neutral'}>
             {urgency.variant === 'neutral' ? <Calendar className="w-3 h-3 mr-1 inline-block" /> : null}
@@ -63,7 +96,7 @@ export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(({ m, proces
             className="w-full sm:w-auto justify-center px-2 sm:px-3 text-xs"
           />
 
-          {/* Botón Cobrado Individual */}
+          {/* Botón Cobrado Individual (confirmación en 2 pasos) */}
           <Button
             type="button"
             variant="secondary"
@@ -71,12 +104,14 @@ export const PendingMilestoneCard = memo<PendingMilestoneCardProps>(({ m, proces
             touchFriendly
             disabled={isPaying}
             isLoading={isPaying}
-            onClick={() => onPay(m.id)}
-            title="Marcar hito como cobrado"
-            className="w-full sm:w-auto justify-center px-2 sm:px-3 text-xs shrink-0"
+            onClick={handlePayClick}
+            title={confirmingPay ? 'Confirmar cobro del hito' : 'Marcar hito como cobrado'}
+            className={`w-full sm:w-auto justify-center px-2 sm:px-3 text-xs shrink-0 ${
+              confirmingPay ? 'border-[#BDEF00]/60 bg-[#BDEF00]/15 text-[#d4ff33]' : ''
+            }`}
           >
             <Check className="w-3.5 h-3.5 text-[#BDEF00] shrink-0" />
-            <span>Cobrado</span>
+            <span>{confirmingPay ? '¿Confirmar?' : 'Cobrado'}</span>
           </Button>
 
           {/* Botón Cobro Express "Cobrar Todo" */}
