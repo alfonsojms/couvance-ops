@@ -2,6 +2,7 @@ import type { BudgetWithMilestones } from '../../lib/types';
 import { formatCurrency } from '../../lib/utils';
 
 export type BudgetPreset = '50-50' | '40-30-30' | '100';
+export type BudgetPresetSelection = BudgetPreset | 'custom';
 
 export interface PresetMilestone {
   title: string;
@@ -10,13 +11,22 @@ export interface PresetMilestone {
 }
 
 export interface MilestoneDraftItem {
+  id: string;
   title: string;
-  percentage: number;
+  percentageInput: string;
   dueDate: string;
 }
 
 export interface ComputedDraftMilestone extends MilestoneDraftItem {
+  percentage: number;
   amount: number;
+}
+
+let milestoneSeq = 0;
+
+export function createMilestoneId(): string {
+  milestoneSeq += 1;
+  return `ms-${milestoneSeq}`;
 }
 
 const PRESET_MILESTONES: Record<BudgetPreset, { title: string; percentage: number }[]> = {
@@ -53,7 +63,21 @@ export function calculatePresetMilestones(preset: BudgetPreset, budgetTotal: num
 }
 
 export function getPresetDraftItems(preset: BudgetPreset): MilestoneDraftItem[] {
-  return PRESET_MILESTONES[preset].map((item) => ({ ...item, dueDate: '' }));
+  return PRESET_MILESTONES[preset].map((item) => ({
+    id: createMilestoneId(),
+    title: item.title,
+    percentageInput: String(item.percentage),
+    dueDate: '',
+  }));
+}
+
+export function parsePercentageInput(value: string | number | undefined): number {
+  if (typeof value === 'number') {
+    return Math.min(100, Math.max(0, Math.round(value || 0)));
+  }
+  const digits = (value ?? '').replace(/[^0-9]/g, '');
+  if (!digits) return 0;
+  return Math.min(100, parseInt(digits, 10));
 }
 
 /**
@@ -64,7 +88,7 @@ export function calculateCustomMilestones(items: MilestoneDraftItem[], budgetTot
   let sum = 0;
 
   return items.map((item, index) => {
-    const pct = Math.max(0, Math.round(item.percentage || 0));
+    const pct = parsePercentageInput(item.percentageInput ?? (item as unknown as { percentage?: number }).percentage);
     let amount = Math.round((total * pct) / 100);
     if (index === items.length - 1) {
       amount = total - sum;
@@ -73,6 +97,28 @@ export function calculateCustomMilestones(items: MilestoneDraftItem[], budgetTot
     }
     return { ...item, percentage: pct, amount };
   });
+}
+
+/** Reparte 100% equitativamente entre todos los hitos (el último absorbe el residuo). */
+export function distributeEqually(items: MilestoneDraftItem[]): MilestoneDraftItem[] {
+  if (items.length === 0) return items;
+  const base = Math.floor(100 / items.length);
+  const remainder = 100 - base * items.length;
+  return items.map((item, index) => ({
+    ...item,
+    percentageInput: String(index === items.length - 1 ? base + remainder : base),
+  }));
+}
+
+/** Ajusta el último hito para que la suma sea 100%; devuelve null si el último quedaría < 1%. */
+export function adjustLastMilestoneTo100(items: MilestoneDraftItem[]): MilestoneDraftItem[] | null {
+  if (items.length === 0) return null;
+  const prefixSum = items.slice(0, -1).reduce((acc, item) => acc + parsePercentageInput(item.percentageInput), 0);
+  const remaining = 100 - prefixSum;
+  if (remaining < 1 || remaining > 100) return null;
+  return items.map((item, index) =>
+    index === items.length - 1 ? { ...item, percentageInput: String(remaining) } : item,
+  );
 }
 
 /** Texto del resumen de la cotización que se copia para enviar al cliente. */

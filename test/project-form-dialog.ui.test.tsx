@@ -25,6 +25,96 @@ describe('UI Testing — ProjectFormDialog & ClientFormDialog', () => {
     vi.clearAllMocks();
   });
 
+  describe('ProjectFormDialog en modo create (flujo unificado)', () => {
+    it('TC-PFD-03: Oculta enlaces, notas y recurrencia, y crea + aprueba en 1 paso por defecto', async () => {
+      const mockSuccess = vi.fn();
+      const mockOpenChange = vi.fn();
+
+      vi.mocked(api.post)
+        .mockResolvedValueOnce({ id: 'proj-new', title: 'Landing Express', clientId: 'client-1' })
+        .mockResolvedValueOnce({
+          id: 'bud-new',
+          title: 'Landing Express',
+          totalAmount: 1500,
+          currency: 'USD',
+          milestones: [],
+        })
+        .mockResolvedValueOnce({ ok: true });
+
+      render(
+        <ProjectFormDialog
+          open={true}
+          onOpenChange={mockOpenChange}
+          mode="create"
+          clients={mockClients}
+          onSuccess={mockSuccess}
+        />,
+      );
+
+      expect(screen.queryByLabelText(/URL de Producción/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/Repositorio de Código/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/Carpeta de Recursos/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/Notas operativas/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Servicio Recurrente Activo/i)).not.toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(/Nombre del Proyecto/i), { target: { value: 'Landing Express' } });
+      fireEvent.change(screen.getByLabelText(/Monto total \(entero\)/i), { target: { value: '1500' } });
+      fireEvent.click(screen.getByRole('button', { name: /Crear y activar cobros/i }));
+
+      await waitFor(() => {
+        expect(api.post).toHaveBeenNthCalledWith(
+          1,
+          '/api/projects',
+          expect.objectContaining({ title: 'Landing Express', clientId: 'client-1' }),
+        );
+        expect(api.post).toHaveBeenNthCalledWith(
+          2,
+          '/api/projects/proj-new/budgets',
+          expect.objectContaining({ title: 'Landing Express', totalAmount: 1500, currency: 'USD' }),
+        );
+        expect(api.post).toHaveBeenNthCalledWith(3, '/api/budgets/bud-new/approve');
+        expect(mockSuccess).toHaveBeenCalled();
+        expect(mockOpenChange).toHaveBeenCalledWith(false);
+      });
+    });
+
+    it('TC-PFD-04: Si se desactiva "Ya aprobado", guarda en borrador sin llamar a /approve', async () => {
+      const mockSuccess = vi.fn();
+      const mockOpenChange = vi.fn();
+
+      vi.mocked(api.post)
+        .mockResolvedValueOnce({ id: 'proj-draft', title: 'Web Draft', clientId: 'client-1' })
+        .mockResolvedValueOnce({
+          id: 'bud-draft',
+          title: 'Web Draft',
+          totalAmount: 800,
+          currency: 'USD',
+          milestones: [],
+        });
+
+      render(
+        <ProjectFormDialog
+          open={true}
+          onOpenChange={mockOpenChange}
+          mode="create"
+          clients={mockClients}
+          onSuccess={mockSuccess}
+        />,
+      );
+
+      fireEvent.change(screen.getByLabelText(/Nombre del Proyecto/i), { target: { value: 'Web Draft' } });
+      fireEvent.change(screen.getByLabelText(/Monto total \(entero\)/i), { target: { value: '800' } });
+      fireEvent.click(screen.getByLabelText(/Ya aprobado \(activar cobros ahora\)/i));
+      fireEvent.click(screen.getByRole('button', { name: /Guardar en borrador/i }));
+
+      await waitFor(() => {
+        expect(api.post).toHaveBeenCalledTimes(2);
+        expect(mockSuccess).toHaveBeenCalled();
+        expect(mockOpenChange).toHaveBeenCalledWith(false);
+      });
+    });
+  });
+
   describe('ProjectFormDialog en modo edit', () => {
     const initialProject: ProjectFormData = {
       id: 'proj-123',

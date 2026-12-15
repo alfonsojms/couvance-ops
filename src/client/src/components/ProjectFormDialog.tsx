@@ -6,6 +6,7 @@ import { ClientFormDialog, ClientFormItem } from './ClientFormDialog';
 import { ProjectBasicInfoSection } from './projects/ProjectBasicInfoSection';
 import { ProjectLinksSection } from './projects/ProjectLinksSection';
 import { ProjectRecurringSection } from './projects/ProjectRecurringSection';
+import { BudgetPricingFields } from './projects/BudgetPricingFields';
 
 export type { ProjectFormData };
 export type ProjectClientItem = ClientRef;
@@ -29,7 +30,30 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
   onRefreshClients,
   onSuccess,
 }) => {
-  const { values, setField, submitting, submit, selectedClient } = useProjectForm({
+  const {
+    values,
+    setField,
+    submitting,
+    submit,
+    selectedClient,
+    budgetTotalInput,
+    setBudgetTotalInput,
+    budgetTotal,
+    budgetCurrency,
+    setBudgetCurrency,
+    preset,
+    setPreset,
+    calculatedMilestones,
+    percentageSum,
+    approveImmediately,
+    setApproveImmediately,
+    formErrors,
+    updateMilestoneDraft,
+    addMilestoneDraft,
+    removeMilestoneDraft,
+    balanceMilestonesEqually,
+    fixLastMilestonePercentage,
+  } = useProjectForm({
     open,
     onOpenChange,
     mode,
@@ -49,12 +73,13 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
             </DialogTitle>
             <DialogDescription>
               {mode === 'create'
-                ? 'Configura el proyecto, enlaces de producción y recurrencia.'
+                ? 'Crea el proyecto con su cotización e hitos en un solo paso.'
                 : 'Modifica metadatos, repositorios y servicios de hosting/mantenimiento.'}
             </DialogDescription>
           </DialogHeader>
 
           <form
+            noValidate={mode === 'create'}
             onSubmit={(e) => {
               e.preventDefault();
               void submit();
@@ -68,26 +93,56 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
               clients={clients}
               selectedClientName={selectedClient?.name}
               onRequestNewClient={() => setShowClientModal(true)}
+              titleError={mode === 'create' ? formErrors.title : undefined}
+              clientError={mode === 'create' ? formErrors.clientId : undefined}
             />
 
-            <ProjectLinksSection values={values} onFieldChange={setField} />
+            {mode === 'create' ? (
+              <div className="pt-3 border-t border-neutral-800/80">
+                <BudgetPricingFields
+                  idPrefix="create-project-budget"
+                  totalInput={budgetTotalInput}
+                  total={budgetTotal}
+                  currency={budgetCurrency}
+                  preset={preset}
+                  milestones={calculatedMilestones}
+                  percentageSum={percentageSum}
+                  errors={formErrors}
+                  onTotalInputChange={setBudgetTotalInput}
+                  onCurrencyChange={setBudgetCurrency}
+                  onPresetChange={setPreset}
+                  onUpdateMilestone={updateMilestoneDraft}
+                  onAddMilestone={addMilestoneDraft}
+                  onRemoveMilestone={removeMilestoneDraft}
+                  onBalanceEqually={balanceMilestonesEqually}
+                  onFixLastMilestone={fixLastMilestonePercentage}
+                  showApproveSwitch
+                  approveImmediately={approveImmediately}
+                  onApproveImmediatelyChange={setApproveImmediately}
+                />
+              </div>
+            ) : (
+              <>
+                <ProjectLinksSection values={values} onFieldChange={setField} />
 
-            <div>
-              <label htmlFor="project-notes-input" className="block text-xs font-medium text-neutral-300 mb-1.5">
-                Notas operativas (opcional)
-              </label>
-              <textarea
-                id="project-notes-input"
-                rows={2}
-                maxLength={2000}
-                value={values.notes}
-                onChange={(e) => setField('notes', e.target.value)}
-                placeholder="Alcance, acuerdos con el cliente, pendientes de entrega..."
-                className="w-full rounded-md bg-neutral-950 border border-neutral-800 px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 resize-y"
-              />
-            </div>
+                <div>
+                  <label htmlFor="project-notes-input" className="block text-xs font-medium text-neutral-300 mb-1.5">
+                    Notas operativas (opcional)
+                  </label>
+                  <textarea
+                    id="project-notes-input"
+                    rows={2}
+                    maxLength={2000}
+                    value={values.notes}
+                    onChange={(e) => setField('notes', e.target.value)}
+                    placeholder="Alcance, acuerdos con el cliente, pendientes de entrega..."
+                    className="w-full rounded-md bg-neutral-950 border border-neutral-800 px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 resize-y"
+                  />
+                </div>
 
-            <ProjectRecurringSection values={values} onFieldChange={setField} />
+                <ProjectRecurringSection values={values} onFieldChange={setField} />
+              </>
+            )}
 
             <DialogFooter className="flex-col-reverse xs:flex-row gap-2 xs:gap-0 pt-2">
               <Button
@@ -108,7 +163,11 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = ({
                 isLoading={submitting}
                 className="w-full xs:w-auto"
               >
-                {mode === 'create' ? 'Crear Proyecto' : 'Guardar Cambios'}
+                {mode === 'create'
+                  ? approveImmediately
+                    ? 'Crear y activar cobros'
+                    : 'Guardar en borrador'
+                  : 'Guardar Cambios'}
               </Button>
             </DialogFooter>
           </form>

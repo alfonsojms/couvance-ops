@@ -14,6 +14,8 @@ interface ProjectBasicInfoSectionProps {
   clients: ClientRef[];
   selectedClientName?: string;
   onRequestNewClient: () => void;
+  titleError?: string;
+  clientError?: string;
 }
 
 /** Sección 1: nombre, cliente (fijo en edición) y categoría. */
@@ -24,11 +26,15 @@ export const ProjectBasicInfoSection: React.FC<ProjectBasicInfoSectionProps> = (
   clients,
   selectedClientName,
   onRequestNewClient,
+  titleError,
+  clientError,
 }) => (
   <div className="space-y-3">
-    <h4 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">1. Información Básica</h4>
+    {mode === 'edit' ? (
+      <h4 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">1. Información Básica</h4>
+    ) : null}
 
-    <FormField id="project-form-title" label="Nombre del Proyecto" required>
+    <FormField id="project-form-title" label="Nombre del Proyecto" required error={titleError}>
       <Input
         required
         value={values.title}
@@ -40,7 +46,7 @@ export const ProjectBasicInfoSection: React.FC<ProjectBasicInfoSectionProps> = (
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {/* El id va al control real (input o select), no al contenedor, para que la etiqueta lo nombre */}
-      <FormField id="project-form-client" label="Cliente Asociado" required>
+      <FormField id="project-form-client" label="Cliente Asociado" required error={clientError}>
         {({ id, hasError }) =>
           mode === 'edit' ? (
             <Input

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Copy, Pencil, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle, Copy, Pencil, Plus, RotateCcw, Send, Trash2, XCircle } from 'lucide-react';
 import type { BudgetWithMilestones } from '../../lib/types';
 import { formatCurrency } from '../../lib/utils';
 import { Button, Badge, BadgeStatus } from '../ui';
@@ -17,6 +17,7 @@ interface BudgetHistoryProps {
   onApprove: (budgetId: string) => void;
   onUpdateMilestoneDueDate: (milestoneId: string, dueDate: string | null) => void;
   onUnpayMilestone: (milestoneId: string) => void;
+  onCreateNew?: () => void;
 }
 
 /** Historial de presupuestos del proyecto con sus hitos y acciones. */
@@ -33,14 +34,29 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
   onApprove,
   onUpdateMilestoneDueDate,
   onUnpayMilestone,
+  onCreateNew,
 }) => (
-  <div className="space-y-3 mb-5">
-    <h4 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Historial de Presupuestos</h4>
+  <div className="space-y-3">
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Historial de presupuestos</h3>
+      {onCreateNew ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onCreateNew} className="text-xs text-neutral-300">
+          <Plus className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+          Nueva cotización
+        </Button>
+      ) : null}
+    </div>
 
     {budgets.length === 0 ? (
-      <p className="text-xs text-neutral-500 italic p-3 rounded-lg bg-neutral-950/40 border border-neutral-850">
-        No hay presupuestos creados aún para este proyecto.
-      </p>
+      <div className="p-4 rounded-lg bg-neutral-950/60 border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs text-neutral-400">No hay presupuestos creados aún para este proyecto.</p>
+        {onCreateNew ? (
+          <Button type="button" variant="primary" size="sm" touchFriendly onClick={onCreateNew}>
+            <Plus className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+            Crear primera cotización
+          </Button>
+        ) : null}
+      </div>
     ) : (
       <div className="space-y-3">
         {budgets.map((b) => {
@@ -65,7 +81,7 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
                   {b.milestones.map((m) => (
                     <div
                       key={m.id}
-                      className="flex flex-wrap items-center justify-between text-neutral-400 bg-neutral-900/60 px-3 py-1.5 rounded border border-neutral-850 gap-2"
+                      className="flex flex-wrap items-center justify-between text-neutral-300 bg-neutral-900/60 px-3 py-1.5 rounded border border-neutral-800 gap-2"
                     >
                       <span className="truncate">
                         {m.title} ({m.percentage}%)
@@ -78,7 +94,7 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
                             disabled={busyMilestoneId === m.id}
                             onChange={(e) => onUpdateMilestoneDueDate(m.id, e.target.value || null)}
                             aria-label={`Vencimiento de ${m.title}`}
-                            className="h-6 px-1.5 rounded bg-neutral-950 border border-neutral-800 text-[11px] text-neutral-300"
+                            className="min-h-[32px] px-2 rounded bg-neutral-950 border border-neutral-800 text-[11px] text-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004BFF]"
                           />
                         ) : null}
                         <span className="text-neutral-200 font-semibold">{formatCurrency(m.amount, b.currency)}</span>
@@ -89,9 +105,9 @@ export const BudgetHistory: React.FC<BudgetHistoryProps> = ({
                             disabled={busyMilestoneId === m.id}
                             onClick={() => onUnpayMilestone(m.id)}
                             title="Revertir cobro a pendiente"
-                            className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-amber-400 transition-colors"
+                            className="min-h-[32px] px-2 rounded inline-flex items-center gap-1 text-[11px] text-neutral-300 hover:text-amber-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004BFF]"
                           >
-                            <RotateCcw className="w-3 h-3" />
+                            <RotateCcw className="w-3 h-3" aria-hidden="true" />
                             <span>Deshacer</span>
                           </button>
                         ) : null}

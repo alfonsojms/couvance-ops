@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import type { ProjectListItem as ProjectItem } from '../lib/types';
 import { useProjectsData } from '../hooks/useProjectsData';
 import { useProjectBudgets } from '../hooks/useProjectBudgets';
-import { ProjectFormDialog, type ProjectFormData } from '../components/ProjectFormDialog';
+import { ProjectFormDialog } from '../components/ProjectFormDialog';
 import { ClientFormDialog } from '../components/ClientFormDialog';
 import { ProjectsHeader } from '../components/projects/ProjectsHeader';
 import { ProjectStatusFilters, type ProjectStatusFilter } from '../components/projects/ProjectStatusFilters';
@@ -104,13 +104,7 @@ export const Projects: React.FC<ProjectsProps> = ({
     setCreateProjectOpen(true);
   };
 
-  const handleProjectCreated = (createdProject: ProjectFormData) => {
-    toast.success('Proyecto creado en estado Prospecto', {
-      action: {
-        label: 'Crear cotización',
-        onClick: () => budgets.openBudgets(createdProject as ProjectItem),
-      },
-    });
+  const handleProjectCreated = () => {
     loadProjects();
   };
 
@@ -207,47 +201,63 @@ export const Projects: React.FC<ProjectsProps> = ({
         }}
       />
 
-      {/* Modal Presupuestos y Cotizaciones con Presets y Feedback Visual */}
+      {/* Modal Presupuestos y Cotizaciones con Pestañas Accesibles */}
       <BudgetsDialog
         open={budgets.budgetModalOpen}
         onOpenChange={budgets.setBudgetModalOpen}
         projectTitle={budgets.selectedProject?.title}
-      >
-        <BudgetHistory
-          budgets={budgets.projectBudgets}
-          approvingBudgetId={budgets.approvingBudgetId}
-          actionBudgetId={budgets.actionBudgetId}
-          busyMilestoneId={budgets.busyMilestoneId}
-          onCopySummary={budgets.copyBudgetSummary}
-          onEdit={budgets.startEditBudget}
-          onSend={budgets.sendBudget}
-          onReject={budgets.rejectBudget}
-          onDelete={budgets.deleteBudget}
-          onApprove={budgets.approveBudget}
-          onUpdateMilestoneDueDate={budgets.updateMilestoneDueDate}
-          onUnpayMilestone={budgets.unpayMilestone}
-        />
-        <BudgetPresetForm
-          isEditing={Boolean(budgets.editingBudgetId)}
-          title={budgets.budgetTitle}
-          total={budgets.budgetTotal}
-          currency={budgets.budgetCurrency}
-          preset={budgets.preset}
-          milestones={budgets.calculatedMilestones}
-          percentageSum={budgets.percentageSum}
-          submitting={budgets.submittingBudget}
-          onTitleChange={budgets.setBudgetTitle}
-          onTotalChange={budgets.setBudgetTotal}
-          onCurrencyChange={budgets.setBudgetCurrency}
-          onPresetChange={budgets.setPreset}
-          onUpdateMilestone={budgets.updateMilestoneDraft}
-          onAddMilestone={budgets.addMilestoneDraft}
-          onRemoveMilestone={budgets.removeMilestoneDraft}
-          onCancelEdit={budgets.cancelEditBudget}
-          onSubmit={budgets.saveBudget}
-          onClose={() => budgets.setBudgetModalOpen(false)}
-        />
-      </BudgetsDialog>
+        activeTab={budgets.activeTab}
+        onTabChange={budgets.setActiveTab}
+        budgetsCount={budgets.projectBudgets.length}
+        isEditing={Boolean(budgets.editingBudgetId)}
+        loading={budgets.loadingBudgets}
+        historyPanel={
+          <BudgetHistory
+            budgets={budgets.projectBudgets}
+            approvingBudgetId={budgets.approvingBudgetId}
+            actionBudgetId={budgets.actionBudgetId}
+            busyMilestoneId={budgets.busyMilestoneId}
+            onCopySummary={budgets.copyBudgetSummary}
+            onEdit={budgets.startEditBudget}
+            onSend={budgets.sendBudget}
+            onReject={budgets.rejectBudget}
+            onDelete={budgets.deleteBudget}
+            onApprove={budgets.approveBudget}
+            onUpdateMilestoneDueDate={budgets.updateMilestoneDueDate}
+            onUnpayMilestone={budgets.unpayMilestone}
+            onCreateNew={() => budgets.setActiveTab('form')}
+          />
+        }
+        formPanel={
+          <BudgetPresetForm
+            isEditing={Boolean(budgets.editingBudgetId)}
+            title={budgets.budgetTitle}
+            totalInput={budgets.budgetTotalInput}
+            total={budgets.budgetTotal}
+            currency={budgets.budgetCurrency}
+            preset={budgets.preset}
+            milestones={budgets.calculatedMilestones}
+            percentageSum={budgets.percentageSum}
+            errors={budgets.formErrors}
+            submitting={budgets.submittingBudget}
+            canApproveOnSave={budgets.canApproveOnSave}
+            approveOnSave={budgets.approveOnSave}
+            onApproveOnSaveChange={budgets.setApproveOnSave}
+            onTitleChange={budgets.setBudgetTitle}
+            onTotalInputChange={budgets.setBudgetTotalInput}
+            onCurrencyChange={budgets.setBudgetCurrency}
+            onPresetChange={budgets.setPreset}
+            onUpdateMilestone={budgets.updateMilestoneDraft}
+            onAddMilestone={budgets.addMilestoneDraft}
+            onRemoveMilestone={budgets.removeMilestoneDraft}
+            onBalanceEqually={budgets.balanceMilestonesEqually}
+            onFixLastMilestone={budgets.fixLastMilestonePercentage}
+            onCancelEdit={budgets.cancelEditBudget}
+            onSubmit={budgets.saveBudget}
+            onClose={() => budgets.setBudgetModalOpen(false)}
+          />
+        }
+      />
 
       {/* Modal de Confirmación para Cancelar Proyecto */}
       <CancelProjectDialog

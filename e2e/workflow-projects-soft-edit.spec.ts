@@ -81,28 +81,15 @@ test.describe('E2E — Workflow de Alta Inline, Soft Edit y Cotización Encadena
     // El modal de cliente se cierra y volvemos al de proyecto
     await expect(clientModal).not.toBeVisible();
 
-    // 3. Completamos datos del proyecto
+    // 3. Completamos datos mínimos + monto y creamos con cobros activos en 1 paso
     await page.getByPlaceholder('Ej: Rediseño Web Corporativa').fill(projectTitle);
-    await page.getByPlaceholder('https://ejemplo.com').fill('https://couvance-test.com');
-    await page.getByRole('button', { name: /Crear Proyecto/i }).click();
+    await page.getByPlaceholder('Ej: 1500').fill('1500');
+    await page.getByRole('button', { name: /Crear y activar cobros/i }).click();
 
-    // 4. El modal de proyecto se cierra y aparece el Toast con "Crear cotización"
+    // 4. El modal de proyecto se cierra y aparece la tarjeta del proyecto
     await expect(projectModal).not.toBeVisible();
-    const toastAction = page.getByRole('button', { name: /Crear cotización/i });
-    await expect(toastAction).toBeVisible();
 
-    // 5. Pulsamos "Crear cotización" desde el Toast
-    await toastAction.click();
-
-    // Se abre el modal de cotizaciones para el proyecto creado
-    const budgetModal = page.getByRole('dialog').filter({ hasText: new RegExp(`Cotizaciones — ${projectTitle}`, 'i') });
-    await expect(budgetModal).toBeVisible();
-
-    // Cerramos el modal de cotizaciones
-    await page.keyboard.press('Escape');
-    await expect(budgetModal).not.toBeVisible();
-
-    // 6. Probamos Soft Edit desde la tarjeta del proyecto
+    // 5. Probamos Soft Edit desde la tarjeta del proyecto (donde ahora viven URLs y recurrencia)
     const editProjectButton = page.getByRole('button', { name: `Editar proyecto ${projectTitle}`, exact: true });
     await expect(editProjectButton).toBeVisible();
 
