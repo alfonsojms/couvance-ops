@@ -32,6 +32,7 @@ Status: `done`
 - [x] T3 (S3, route: inline, commit: `570cca4`) — Fase 3: Integridad financiera (totalBudgeted, fin de mes, multi-moneda, ledger de renovaciones)
 - [x] T4 (S4, route: inline, commit: `6e0359c`) — Fase 4: Borrado seguro de borradores/prospectos, reasignación cliente y backup import
 - [x] T5 (S5, route: inline, commit: `4414a0d`) — Fase 5: Higiene de API, validación uniforme y actualización de contrato
+- [x] T6 (route: inline, commit: `826c880`) — Post-entrevista: medio de pago + nota al cobrar, notas operativas en proyectos y filtro por período en historial (sin CSV)
 
 ## Log
 
@@ -39,3 +40,4 @@ Status: `done`
 - **L2:** `general`
 - **L3:** `arma el roadmap para todo`
 - **L4:** `dale empieza`
+- **L5:** `implementa todo menos el exportar csv`
