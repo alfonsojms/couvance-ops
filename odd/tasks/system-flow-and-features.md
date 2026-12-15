@@ -28,7 +28,7 @@ Status: `in-progress`
 ## Tasks
 
 - [x] T1 (S1, route: inline, commit: `1993cae`) — Fase 1: Flujo, navegación unificada, búsqueda, visibilidad y confirmaciones UI
-- [ ] T2 (S2, route: inline) — Fase 2: Presupuestos e hitos completos (editar/rechazar DRAFT, dueDate/moneda/custom splits, SENT, transiciones)
+- [x] T2 (S2, route: inline, commit: `b1037d7`) — Fase 2: Presupuestos e hitos completos (editar/rechazar DRAFT, dueDate/moneda/custom splits, SENT, transiciones)
 - [ ] T3 (S3, route: inline) — Fase 3: Integridad financiera (totalBudgeted, fin de mes, multi-moneda, ledger de renovaciones)
 - [ ] T4 (S4, route: inline) — Fase 4: Borrado seguro de borradores/prospectos, reasignación cliente y backup import
 - [ ] T5 (S5, route: inline) — Fase 5: Higiene de API, validación uniforme y actualización de contrato
