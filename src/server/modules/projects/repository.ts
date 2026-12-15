@@ -1,11 +1,12 @@
 import { and, eq, isNotNull, ne, sql } from 'drizzle-orm';
-import { budgets, clients, milestones, projects, type AppDatabase } from '../../db';
+import { budgets, clients, milestones, projects, recurringPayments, type AppDatabase } from '../../db';
 import { runAtomic } from '../../db/atomic';
 import { createBudgetsRepository } from '../budgets/repository';
 import type { ProjectChanges } from './domain';
 
 export type ProjectRow = typeof projects.$inferSelect;
 export type ClientRow = typeof clients.$inferSelect;
+export type RecurringPaymentRow = typeof recurringPayments.$inferSelect;
 
 /** Acceso a datos de proyectos. La cancelación en cascada es atómica. */
 export function createProjectsRepository(db: AppDatabase) {
@@ -76,11 +77,21 @@ export function createProjectsRepository(db: AppDatabase) {
       ]);
     },
 
-    async updateRenewalDate(id: string, renewalDate: string, nowIso: string): Promise<void> {
-      await db
+    async renewAndRecordPayment(
+      id: string,
+      renewalDate: string,
+      payment: RecurringPaymentRow | null,
+      nowIso: string,
+    ): Promise<void> {
+      const updateStmt = db
         .update(projects)
         .set({ recurringRenewalDate: renewalDate, updatedAt: nowIso })
         .where(eq(projects.id, id));
+      if (payment) {
+        await runAtomic(db, [updateStmt, db.insert(recurringPayments).values(payment)]);
+      } else {
+        await updateStmt;
+      }
     },
   };
 }

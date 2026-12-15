@@ -214,8 +214,12 @@ export interface FinancialMetrics {
   activeProjectsCount: number;
   totalProjectsCount: number;
   totalPending: number;
+  pendingByCurrency?: Record<string, number>;
+  collectedByCurrency?: Record<string, number>;
   monthlyRecurring: number;
   annuallyRecurring: number;
+  monthlyRecurringByCurrency?: Record<string, number>;
+  annuallyRecurringByCurrency?: Record<string, number>;
   totalActiveRecurring: number;
   activeRecurringCount: number;
 }
@@ -236,11 +240,13 @@ export interface PaidMilestone {
   clientId: string;
   clientName: string;
   clientPhone?: string | null;
+  kind?: 'MILESTONE' | 'RECURRING';
 }
 
 export interface PaymentHistory {
   history: PaidMilestone[];
   totalCollected: number;
+  collectedByCurrency?: Record<string, number>;
   totalCount: number;
 }
 

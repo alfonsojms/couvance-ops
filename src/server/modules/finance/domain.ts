@@ -35,28 +35,53 @@ export interface RecurringSource {
   hasRecurring: number;
   status: string;
   recurringAmount: number | null;
+  recurringCurrency?: string | null;
   recurringPeriod: string;
 }
 
-/** Ingresos recurrentes activos (proyectos no cancelados con monto), separados por período. */
+/** Acumula montos por moneda, redondeando a 2 decimales para evitar ruido de punto flotante. */
+export function summarizeByCurrency(items: { currency: string; amount: number }[]): Record<string, number> {
+  const byCurrency: Record<string, number> = {};
+  for (const item of items) {
+    const curr = item.currency || 'USD';
+    const next = (byCurrency[curr] || 0) + (Number(item.amount) || 0);
+    byCurrency[curr] = Math.round(next * 100) / 100;
+  }
+  return byCurrency;
+}
+
+/** Ingresos recurrentes activos (proyectos no cancelados con monto), separados por período y moneda. */
 export function summarizeRecurring(items: RecurringSource[]) {
   let totalActiveRecurring = 0;
   let monthlyRecurring = 0;
   let annuallyRecurring = 0;
   let activeRecurringCount = 0;
+  const monthlyRecurringByCurrency: Record<string, number> = {};
+  const annuallyRecurringByCurrency: Record<string, number> = {};
 
   for (const p of items) {
     if (p.hasRecurring === 1 && p.status !== 'CANCELLED' && p.recurringAmount) {
       const recAmount = Number(p.recurringAmount) || 0;
+      const curr = p.recurringCurrency || 'USD';
       totalActiveRecurring += recAmount;
       activeRecurringCount++;
       if (p.recurringPeriod === 'MONTHLY') {
         monthlyRecurring += recAmount;
+        monthlyRecurringByCurrency[curr] = Math.round(((monthlyRecurringByCurrency[curr] || 0) + recAmount) * 100) / 100;
       } else {
         annuallyRecurring += recAmount;
+        annuallyRecurringByCurrency[curr] =
+          Math.round(((annuallyRecurringByCurrency[curr] || 0) + recAmount) * 100) / 100;
       }
     }
   }
 
-  return { totalActiveRecurring, monthlyRecurring, annuallyRecurring, activeRecurringCount };
+  return {
+    totalActiveRecurring,
+    monthlyRecurring,
+    annuallyRecurring,
+    activeRecurringCount,
+    monthlyRecurringByCurrency,
+    annuallyRecurringByCurrency,
+  };
 }

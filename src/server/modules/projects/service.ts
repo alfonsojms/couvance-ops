@@ -11,7 +11,7 @@ import {
   type ProjectTotals,
   type RecurringPeriod,
 } from './domain';
-import type { ClientRow, ProjectRow, ProjectsRepository } from './repository';
+import type { ClientRow, ProjectRow, ProjectsRepository, RecurringPaymentRow } from './repository';
 import type { ProjectCategory, ProjectCreateInput, ProjectStatusFilter } from './schemas';
 
 const PROJECT_NOT_FOUND = 'Proyecto no encontrado';
@@ -115,18 +115,33 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
       return requireProject(id);
     },
 
-    /** RN-08: suma un período a la fecha de renovación y devuelve la nueva fecha. */
+    /** RN-08: suma un período a la fecha de renovación, registra el cobro en recurring_payments y devuelve la nueva fecha. */
     async renewProject(id: string): Promise<string> {
       const project = await requireProject(id);
       if (project.hasRecurring !== 1 || !project.recurringRenewalDate) {
         throw invalid('El proyecto no tiene un servicio recurrente configurado con fecha de renovación.');
       }
 
+      const nowIso = clock.now();
       const nextRenewalDate = calculateNextRenewalDate(
         project.recurringRenewalDate,
         project.recurringPeriod as RecurringPeriod,
       );
-      await repo.updateRenewalDate(id, nextRenewalDate, clock.now());
+      const payment: RecurringPaymentRow | null =
+        project.recurringAmount && project.recurringAmount > 0
+          ? {
+              id: clock.newId(),
+              projectId: id,
+              amount: project.recurringAmount,
+              currency: project.recurringCurrency || 'USD',
+              period: project.recurringPeriod,
+              renewalDate: nextRenewalDate,
+              paidAt: nowIso,
+              createdAt: nowIso,
+            }
+          : null;
+
+      await repo.renewAndRecordPayment(id, nextRenewalDate, payment, nowIso);
       return nextRenewalDate;
     },
 

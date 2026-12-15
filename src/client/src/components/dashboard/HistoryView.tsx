@@ -10,6 +10,18 @@ interface HistoryViewProps {
   historySearch: string;
 }
 
+// Formatea el total filtrado respetando múltiples monedas cuando existen.
+function formatFilteredTotals(milestones: PaidMilestone[], fallbackAmount: number): string {
+  const byCurrency: Record<string, number> = {};
+  for (const m of milestones) {
+    const curr = m.currency || 'USD';
+    byCurrency[curr] = (byCurrency[curr] || 0) + (Number(m.amount) || 0);
+  }
+  const entries = Object.entries(byCurrency).filter(([, amount]) => amount !== 0);
+  if (entries.length === 0) return formatCurrency(fallbackAmount);
+  return entries.map(([curr, amount]) => formatCurrency(amount, curr)).join(' · ');
+}
+
 // Vista 2: Historial de Cobros (Desglose de Ganancias)
 export function HistoryView({ milestones, totalAmount, historySearch }: HistoryViewProps) {
   return (
@@ -23,7 +35,7 @@ export function HistoryView({ milestones, totalAmount, historySearch }: HistoryV
         </div>
         {historySearch ? (
           <span className="text-[11px] text-neutral-400 font-mono">
-            Filtrado: {formatCurrency(totalAmount)} ({milestones.length} hitos)
+            Filtrado: {formatFilteredTotals(milestones, totalAmount)} ({milestones.length} hitos)
           </span>
         ) : (
           <span className="text-[11px] text-neutral-500 font-mono">Ordenados por fecha de cobro más reciente</span>

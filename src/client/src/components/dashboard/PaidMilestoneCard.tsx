@@ -12,6 +12,7 @@ export const PaidMilestoneCard = memo<{ m: PaidMilestone }>(({ m }) => {
       <div className="space-y-1.5 min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-semibold text-sm text-neutral-100 truncate">{m.projectTitle}</span>
+          {m.kind === 'RECURRING' ? <Badge variant="success">Renovación</Badge> : null}
           <Badge variant="neutral">{m.projectCategory}</Badge>
           <Badge variant="neutral">{m.percentage}%</Badge>
           <span className="text-[11px] font-mono text-neutral-400 flex items-center gap-1">

@@ -93,19 +93,17 @@ export function buildProjectUpdate(
   return updateData;
 }
 
-/** RN-08: siguiente fecha de renovación (YYYY-MM-DD) sumando un mes o un año. */
+/** RN-08: siguiente fecha de renovación (YYYY-MM-DD) sumando un mes o un año, sin desbordar fin de mes. */
 export function calculateNextRenewalDate(currentDateString: string, period: RecurringPeriod): string {
   const [year, month, day] = currentDateString.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  if (period === 'MONTHLY') {
-    date.setMonth(date.getMonth() + 1);
-  } else {
-    date.setFullYear(date.getFullYear() + 1);
-  }
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const targetYear = period === 'MONTHLY' ? year + Math.floor(month / 12) : year + 1;
+  const targetMonth = period === 'MONTHLY' ? (month % 12) + 1 : month; // 1-based
+  const lastDayOfTargetMonth = new Date(targetYear, targetMonth, 0).getDate();
+  const clampedDay = Math.min(day, lastDayOfTargetMonth);
+
+  const m = String(targetMonth).padStart(2, '0');
+  const d = String(clampedDay).padStart(2, '0');
+  return `${targetYear}-${m}-${d}`;
 }
 
 export interface ProjectTotals {
@@ -140,12 +138,12 @@ export function sumMilestones(items: MilestoneForTotals[]): { totalPaid: number;
 }
 
 /**
- * Totales de un proyecto: presupuestado (presupuestos DRAFT, SENT o APPROVED),
+ * Totales de un proyecto: presupuestado (solo presupuestos APPROVED),
  * cobrado y pendiente (hitos de todos sus presupuestos, ver `sumMilestones`).
  */
 export function computeProjectTotals(projectBudgets: BudgetForTotals[]): ProjectTotals {
   const totalBudgeted = projectBudgets
-    .filter((b) => b.status === 'APPROVED' || b.status === 'DRAFT' || b.status === 'SENT')
+    .filter((b) => b.status === 'APPROVED')
     .reduce((acc, b) => acc + b.totalAmount, 0);
   return { totalBudgeted, ...sumMilestones(projectBudgets.flatMap((b) => b.milestones)) };
 }

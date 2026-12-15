@@ -1,6 +1,6 @@
 import { systemClock, type ServiceClock } from '../../shared/clock';
 import { sumMilestones } from '../projects/domain';
-import { compareByDueDate, getDaysUntil, RENEWAL_ALERT_WINDOW_DAYS, summarizeRecurring } from './domain';
+import { compareByDueDate, getDaysUntil, RENEWAL_ALERT_WINDOW_DAYS, summarizeByCurrency, summarizeRecurring } from './domain';
 import type { FinanceRepository } from './repository';
 
 /** Casos de uso de finanzas (radar, historial, métricas). Solo lectura. */
@@ -35,22 +35,65 @@ export function createFinanceService(repo: FinanceRepository, clock: ServiceCloc
       return { pendingMilestones, recurringAlerts };
     },
 
-    /** Historial de cobros con el total cobrado. */
+    /** Historial de cobros (hitos PAID + renovaciones recurrentes) con totales por moneda. */
     async getHistory() {
-      const history = await repo.listPaidMilestones();
+      const [paidMilestones, paidRecurring] = await Promise.all([
+        repo.listPaidMilestones(),
+        repo.listPaidRecurringPayments(),
+      ]);
+
+      const milestoneItems = paidMilestones.map((m) => ({
+        ...m,
+        kind: 'MILESTONE' as const,
+      }));
+
+      const recurringItems = paidRecurring.map((r) => ({
+        id: r.id,
+        budgetId: '',
+        projectId: r.projectId,
+        projectTitle: r.projectTitle,
+        projectCategory: r.projectCategory,
+        clientId: r.clientId,
+        clientName: r.clientName,
+        clientPhone: r.clientPhone,
+        milestoneTitle: r.period === 'MONTHLY' ? 'Renovación Mensual' : 'Renovación Anual',
+        amount: r.amount,
+        percentage: 100,
+        currency: r.currency,
+        paidAt: r.paidAt,
+        dueDate: r.renewalDate,
+        kind: 'RECURRING' as const,
+      }));
+
+      const history = [...milestoneItems, ...recurringItems].sort((a, b) =>
+        String(b.paidAt).localeCompare(String(a.paidAt)),
+      );
       const totalCollected = history.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
-      return { history, totalCollected, totalCount: history.length };
+      const collectedByCurrency = summarizeByCurrency(history);
+      return { history, totalCollected, collectedByCurrency, totalCount: history.length };
     },
 
-    /** Métricas globales de caja: en la calle (PENDING), cobrado (PAID), recurrentes y proyectos. */
+    /** Métricas globales de caja: en la calle (PENDING), cobrado (PAID + renovaciones), recurrentes y proyectos. */
     async getMetrics() {
-      const allProjects = await repo.listAllProjects();
-      const { totalPaid, totalPending } = sumMilestones(await repo.listAllMilestones());
+      const [allProjects, allMilestones, allRecurringPayments] = await Promise.all([
+        repo.listAllProjects(),
+        repo.listAllMilestonesWithCurrency(),
+        repo.listAllRecurringPayments(),
+      ]);
+      const { totalPaid, totalPending } = sumMilestones(allMilestones);
+      const recurringCollected = allRecurringPayments.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+      const pendingByCurrency = summarizeByCurrency(allMilestones.filter((m) => m.status === 'PENDING'));
+      const collectedByCurrency = summarizeByCurrency([
+        ...allMilestones.filter((m) => m.status === 'PAID'),
+        ...allRecurringPayments,
+      ]);
 
       return {
         totalInTheStreet: totalPending,
         totalPending,
-        totalCollected: totalPaid,
+        totalCollected: Math.round((totalPaid + recurringCollected) * 100) / 100,
+        pendingByCurrency,
+        collectedByCurrency,
         ...summarizeRecurring(allProjects),
         activeProjectsCount: allProjects.filter((p) => p.status === 'IN_PROGRESS').length,
         totalProjectsCount: allProjects.length,

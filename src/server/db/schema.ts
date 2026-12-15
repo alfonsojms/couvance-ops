@@ -76,6 +76,20 @@ export const milestones = sqliteTable('milestones', {
   updatedAt: text('updated_at').notNull(),
 });
 
+// 6. Historial de Renovaciones Recurrentes (Ledger)
+export const recurringPayments = sqliteTable('recurring_payments', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id')
+    .notNull()
+    .references(() => projects.id),
+  amount: real('amount').notNull(),
+  currency: text('currency').notNull().default('USD'),
+  period: text('period').notNull(), // 'MONTHLY' | 'ANNUALLY'
+  renewalDate: text('renewal_date').notNull(), // YYYY-MM-DD
+  paidAt: text('paid_at').notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
 // Relaciones Drizzle
 export const clientsRelations = relations(clients, ({ many }) => ({
   projects: many(projects),
@@ -87,6 +101,14 @@ export const projectsRelations = relations(projects, ({ one, many }) => ({
     references: [clients.id],
   }),
   budgets: many(budgets),
+  recurringPayments: many(recurringPayments),
+}));
+
+export const recurringPaymentsRelations = relations(recurringPayments, ({ one }) => ({
+  project: one(projects, {
+    fields: [recurringPayments.projectId],
+    references: [projects.id],
+  }),
 }));
 
 export const budgetsRelations = relations(budgets, ({ one, many }) => ({

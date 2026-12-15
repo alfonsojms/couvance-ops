@@ -1,5 +1,5 @@
 import { and, desc, eq, isNotNull, ne, sql } from 'drizzle-orm';
-import { asQueryDb, budgets, clients, milestones, projects, type AppDatabase } from '../../db';
+import { asQueryDb, budgets, clients, milestones, projects, recurringPayments, type AppDatabase } from '../../db';
 
 /** Acceso a datos de finanzas: consultas de solo lectura con joins hito → presupuesto → proyecto → cliente. */
 export function createFinanceRepository(db: AppDatabase) {
@@ -83,6 +83,51 @@ export function createFinanceRepository(db: AppDatabase) {
 
     async listAllMilestones() {
       return await db.select().from(milestones).all();
+    },
+
+    async listAllMilestonesWithCurrency() {
+      return await q
+        .select({
+          status: milestones.status,
+          amount: milestones.amount,
+          currency: budgets.currency,
+        })
+        .from(milestones)
+        .innerJoin(budgets, eq(milestones.budgetId, budgets.id))
+        .all();
+    },
+
+    async listPaidRecurringPayments() {
+      return await q
+        .select({
+          id: recurringPayments.id,
+          projectId: projects.id,
+          projectTitle: projects.title,
+          projectCategory: projects.category,
+          clientId: clients.id,
+          clientName: clients.name,
+          clientPhone: clients.phone,
+          amount: recurringPayments.amount,
+          currency: recurringPayments.currency,
+          period: recurringPayments.period,
+          renewalDate: recurringPayments.renewalDate,
+          paidAt: recurringPayments.paidAt,
+        })
+        .from(recurringPayments)
+        .innerJoin(projects, eq(recurringPayments.projectId, projects.id))
+        .innerJoin(clients, eq(projects.clientId, clients.id))
+        .orderBy(desc(recurringPayments.paidAt))
+        .all();
+    },
+
+    async listAllRecurringPayments() {
+      return await q
+        .select({
+          amount: recurringPayments.amount,
+          currency: recurringPayments.currency,
+        })
+        .from(recurringPayments)
+        .all();
     },
 
     async listAllProjects() {

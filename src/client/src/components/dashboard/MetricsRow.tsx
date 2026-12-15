@@ -10,8 +10,26 @@ interface MetricsRowProps {
   onSwitchSubTab: (tab: DashboardSubTab) => void;
 }
 
+// Formatea un mapa de monedas ("$1,500" si es única, "$1,500 · ARS 200,000" si hay múltiples).
+function formatCurrencyBreakdown(byCurrency: Record<string, number> | undefined, fallbackAmount: number): string {
+  if (!byCurrency) return formatCurrency(fallbackAmount);
+  const entries = Object.entries(byCurrency).filter(([, amount]) => amount !== 0);
+  if (entries.length === 0) return formatCurrency(fallbackAmount);
+  return entries.map(([curr, amount]) => formatCurrency(amount, curr)).join(' · ');
+}
+
 // Métricas Principales: Jerarquía de Tesorería interactiva
 export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRowProps) {
+  const pendingDisplay = formatCurrencyBreakdown(metrics?.pendingByCurrency, metrics?.totalInTheStreet || 0);
+  const collectedDisplay = formatCurrencyBreakdown(metrics?.collectedByCurrency, metrics?.totalCollected || 0);
+  const monthlyDisplay = formatCurrencyBreakdown(
+    metrics?.monthlyRecurringByCurrency,
+    metrics?.monthlyRecurring || 0,
+  );
+  const annuallyDisplay = formatCurrencyBreakdown(
+    metrics?.annuallyRecurringByCurrency,
+    metrics?.annuallyRecurring || 0,
+  );
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <button
@@ -24,7 +42,7 @@ export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRow
           title="Total en la Calle (Pendiente)"
           value={
             <span className="text-2xl xs:text-3xl sm:text-4xl text-amber-400 font-extrabold tracking-tight">
-              {formatCurrency(metrics?.totalInTheStreet || 0)}
+              {pendingDisplay}
             </span>
           }
           subtitle={activeSubTab === 'pending' ? '● Viendo pendientes ahora' : 'Clic para ver pendientes →'}
@@ -48,7 +66,7 @@ export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRow
           title="Total Cobrado (Histórico)"
           value={
             <span className="text-2xl xs:text-3xl sm:text-4xl text-[#d4ff33] font-extrabold tracking-tight">
-              {formatCurrency(metrics?.totalCollected || 0)}
+              {collectedDisplay}
             </span>
           }
           subtitle={activeSubTab === 'history' ? '● Viendo historial ahora' : 'Clic para ver desglose →'}
@@ -81,7 +99,7 @@ export function MetricsRow({ metrics, activeSubTab, onSwitchSubTab }: MetricsRow
             {metrics?.activeRecurringCount ?? 0}
           </span>
         }
-        subtitle={`${formatCurrency(metrics?.monthlyRecurring || 0)}/mes · ${formatCurrency(metrics?.annuallyRecurring || 0)}/año`}
+        subtitle={`${monthlyDisplay}/mes · ${annuallyDisplay}/año`}
         icon={<RefreshCw className="w-5 h-5 text-emerald-400" />}
         className="border-emerald-500/25 bg-emerald-500/5 ring-1 ring-emerald-500/15"
       />
