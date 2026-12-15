@@ -90,7 +90,6 @@ export function createFinanceService(repo: FinanceRepository, clock: ServiceCloc
 
       return {
         totalInTheStreet: totalPending,
-        totalPending,
         totalCollected: Math.round((totalPaid + recurringCollected) * 100) / 100,
         pendingByCurrency,
         collectedByCurrency,

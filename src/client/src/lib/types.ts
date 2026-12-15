@@ -213,7 +213,6 @@ export interface FinancialMetrics {
   totalCollected: number;
   activeProjectsCount: number;
   totalProjectsCount: number;
-  totalPending: number;
   pendingByCurrency?: Record<string, number>;
   collectedByCurrency?: Record<string, number>;
   monthlyRecurring: number;

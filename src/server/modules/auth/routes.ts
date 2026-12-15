@@ -56,11 +56,10 @@ authRoutes.post('/lock', (c) => {
   return c.json({ ok: true, message: 'Sesión cerrada.' });
 });
 
-// GET /api/auth/status y GET /api/auth/me — Verifica si hay una sesión activa
+// GET /api/auth/status — Verifica si hay una sesión activa
 const authStatus = async (c: Context) =>
   c.json({ authenticated: await serviceFor(c).isAuthenticated(getRequestToken(c)) });
 authRoutes.get('/status', authStatus);
-authRoutes.get('/me', authStatus);
 
 // GET /api/auth/settings — Preguntas de seguridad actuales para la vista de configuración
 authRoutes.get('/settings', async (c) => {

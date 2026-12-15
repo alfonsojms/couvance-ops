@@ -58,7 +58,6 @@ describe.each(CONTRACT_DRIVERS)('Contrato de la API [%s]', (driver) => {
     it('unlock correcto abre sesión', async () => {
       await pin('POST', '/api/auth/unlock', { pin: DEFAULT_PIN });
       await pin('GET', '/api/auth/status');
-      await pin('GET', '/api/auth/me');
       await pin('GET', '/api/auth/settings');
     });
   });
@@ -283,10 +282,9 @@ describe.each(CONTRACT_DRIVERS)('Contrato de la API [%s]', (driver) => {
       await pin('PATCH', `/api/projects/${ids.shop}`, { title: 'Editar cancelado' });
     });
 
-    it('renueva servicios recurrentes por las tres rutas', async () => {
+    it('renueva servicios recurrentes', async () => {
       await pin('POST', `/api/projects/${ids.web}/renew`);
-      await pin('POST', `/api/finance/projects/${ids.shop}/renew`);
-      await pin('POST', `/api/finance/${ids.web}/renew`);
+      await pin('POST', `/api/projects/${ids.shop}/renew`);
       await pin('POST', `/api/projects/${ids.landing}/renew`);
       await pin('POST', '/api/projects/bad;id/renew');
     });

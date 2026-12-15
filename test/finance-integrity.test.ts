@@ -81,4 +81,18 @@ describe('Ledger de renovaciones recurrentes [sqlite]', () => {
     expect(metricsRes.body.totalCollected).toBe(49.99);
     expect(metricsRes.body.collectedByCurrency).toEqual({ USD: 49.99 });
   });
+
+  it('PUT /api/projects/:id valida recurringServiceViolation al activar recurrencia sin fecha o monto', async () => {
+    const client = await h.raw('POST', '/api/clients', { name: 'Cliente PutRec' });
+    const project = await h.raw('POST', '/api/projects', {
+      clientId: client.body.id,
+      title: 'Web PutRec',
+      category: 'LANDING',
+    });
+
+    const bad = await h.raw('PUT', `/api/projects/${project.body.id}`, {
+      hasRecurring: 1,
+    });
+    expect(bad.status).toBe(400);
+  });
 });

@@ -89,6 +89,13 @@ export function createProjectsService(repo: ProjectsRepository, clock: ServiceCl
     /** PUT: actualización completa. Pasar a CANCELLED cancela los hitos PENDING en la misma unidad atómica (RN-05). */
     async updateProject(id: string, input: ProjectInput): Promise<ProjectRow> {
       const existing = await requireProject(id);
+      const violation = recurringServiceViolation(
+        input.hasRecurring !== undefined ? input.hasRecurring : existing.hasRecurring,
+        input.recurringRenewalDate !== undefined ? input.recurringRenewalDate : existing.recurringRenewalDate,
+        input.recurringAmount !== undefined ? input.recurringAmount : existing.recurringAmount,
+      );
+      if (violation) throw invalid(violation);
+
       const changes = buildProjectUpdate(input, existing, clock.now());
 
       if (input.status === 'CANCELLED') {
